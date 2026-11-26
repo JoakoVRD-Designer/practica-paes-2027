@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Plan de Matemática M1 de 30 minutos con seis ejercicios, corrección y repaso.">
+<meta name="theme-color" content="#103f35">
+<title>Plan de hoy · Matemática M1</title>
+<link rel="stylesheet" href="estudio.css">
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <a class="back" href="./">Volver al inicio PAES</a>
+    <p class="eyebrow">Plan de hoy</p>
+    <h1>Matemática M1 en 30 minutos</h1>
+    <p>Los tiempos son una guía. Si una pregunta te traba, déjala para el repaso y sigue con la siguiente.</p>
+  </div>
+</header>
+<main class="wrap plan-body">
+  <section class="step" aria-labelledby="diagnostico">
+    <p class="step-meta">Paso 1 · 5 minutos</p>
+    <h2 id="diagnostico">Activa lo que ya sabes</h2>
+    <p>Haz estos dos ejercicios en papel y marca tu resultado.</p>
+    <form class="quiz">
+      <fieldset data-key="B">
+        <legend>1. Porcentajes</legend>
+        <p>Un cuaderno cuesta $16.000 y tiene un descuento del 25 %. ¿Cuánto pagas?</p>
+        <label><input type="radio" name="q1" value="A"> $4.000</label>
+        <label><input type="radio" name="q1" value="B"> $12.000</label>
+        <label><input type="radio" name="q1" value="C"> $14.000</label>
+        <label><input type="radio" name="q1" value="D"> $20.000</label>
+        <p class="answer" hidden><strong>B.</strong> El descuento es un cuarto de $16.000, o sea, $4.000. Al restarlo del precio original quedan $12.000.</p>
+      </fieldset>
+      <fieldset data-key="C">
+        <legend>2. Ecuaciones</legend>
+        <p>¿Qué valor de <var>x</var> satisface 3(<var>x</var> − 2) = 15?</p>
+        <label><input type="radio" name="q2" value="A"> 3</label>
+        <label><input type="radio" name="q2" value="B"> 5</label>
+        <label><input type="radio" name="q2" value="C"> 7</label>
+        <label><input type="radio" name="q2" value="D"> 9</label>
+        <p class="answer" hidden><strong>C.</strong> Divide ambos lados por 3. Queda <var>x</var> − 2 = 5. Suma 2 en ambos lados y obtienes <var>x</var> = 7.</p>
+      </fieldset>
+      <button class="button primary" type="submit">Corregir calentamiento</button>
+      <output aria-live="polite"></output>
+    </form>
+  </section>
+  <section class="step" aria-labelledby="practica">
+    <p class="step-meta">Paso 2 · 15 minutos</p>
+    <h2 id="practica">Resuelve cuatro problemas</h2>
+    <p>Anota cómo planteaste cada problema y luego marca tu respuesta.</p>
+    <form class="quiz">
+      <fieldset data-key="A">
+        <legend>3. Números</legend>
+        <p>Una mochila de $25.000 sube un 20 %. La semana siguiente baja un 20 % sobre el precio reajustado. ¿Cuál es su precio final?</p>
+        <label><input type="radio" name="q3" value="A"> $24.000</label>
+        <label><input type="radio" name="q3" value="B"> $25.000</label>
+        <label><input type="radio" name="q3" value="C"> $26.000</label>
+        <label><input type="radio" name="q3" value="D"> $30.000</label>
+        <p class="answer" hidden><strong>A.</strong> Primero queda en $30.000. El segundo 20 % se calcula sobre esos $30.000, así que se descuentan $6.000. Quedan $24.000.</p>
+      </fieldset>
+      <fieldset data-key="D">
+        <legend>4. Álgebra y funciones</legend>
+        <p>Imprimir un pedido cuesta $1.400 más $300 por copia en el local A, y $500 más $450 por copia en el local B. ¿Cuál es el menor número de copias para que A cueste menos que B?</p>
+        <label><input type="radio" name="q4" value="A"> 5</label>
+        <label><input type="radio" name="q4" value="B"> 6</label>
+        <label><input type="radio" name="q4" value="C"> 8</label>
+        <label><input type="radio" name="q4" value="D"> 7</label>
+        <p class="answer" hidden><strong>D.</strong> La desigualdad 1.400 + 300<var>x</var> &lt; 500 + 450<var>x</var> equivale a 900 &lt; 150<var>x</var>, es decir, <var>x</var> &gt; 6. Con 6 ambas cobran lo mismo. El primer entero mayor es 7.</p>
+      </fieldset>
+      <fieldset data-key="B">
+        <legend>5. Geometría</legend>
+        <p>Un afiche rectangular de área 200 cm² se amplía manteniendo sus proporciones. Su lado más largo pasa de 20 cm a 30 cm. ¿Cuál es el área del afiche ampliado?</p>
+        <label><input type="radio" name="q5" value="A"> 300 cm²</label>
+        <label><input type="radio" name="q5" value="B"> 450 cm²</label>
+        <label><input type="radio" name="q5" value="C"> 400 cm²</label>
+        <label><input type="radio" name="q5" value="D"> 900 cm²</label>
+        <p class="answer" hidden><strong>B.</strong> Ambos lados se multiplican por 30 ÷ 20 = 1,5. Por eso el área se multiplica por 1,5 × 1,5 = 2,25. El área final es 200 × 2,25 = 450 cm².</p>
+      </fieldset>
+      <fieldset data-key="C">
+        <legend>6. Probabilidad</legend>
+        <p>Una bolsa contiene 3 fichas rojas, 2 verdes y 5 azules. Sacas dos fichas al azar, sin devolver la primera. ¿Cuál es la probabilidad de sacar dos rojas?</p>
+        <label><input type="radio" name="q6" value="A"> 9/100</label>
+        <label><input type="radio" name="q6" value="B"> 3/10</label>
+        <label><input type="radio" name="q6" value="C"> 1/15</label>
+        <label><input type="radio" name="q6" value="D"> 1/5</label>
+        <p class="answer" hidden><strong>C.</strong> La primera es roja con probabilidad 3/10. Si salió roja, quedan 2 rojas entre 9 fichas. Multiplica 3/10 × 2/9 = 6/90 = 1/15.</p>
+      </fieldset>
+      <button class="button primary" type="submit">Corregir práctica</button>
+      <output aria-live="polite"></output>
+    </form>
+  </section>
+  <section class="step" aria-labelledby="repaso">
+    <p class="step-meta">Paso 3 · 10 minutos</p>
+    <h2 id="repaso">Corrige un error y vuelve a intentar</h2>
+    <ol>
+      <li>Elige la pregunta que más te costó. Si acertaste todas, elige la que más tiempo te tomó.</li>
+      <li>Escribe el paso donde dudaste y lee la explicación.</li>
+      <li>Tapa la solución, resuelve de nuevo y escribe en una frase qué harás cuando veas un ejercicio parecido.</li>
+    </ol>
+  </section>
+  <p><a href="Analisis-temarios-PAES-Admision-2027.pdf#page=3">Ver los temas de M1 en la guía (PDF)</a></p>
+</main>
+<script>
+'use strict';
+const storageKey = 'paes-m1-plan-30-min-v1';
+const forms = document.querySelectorAll('.quiz');
+const choices = document.querySelectorAll('.quiz input');
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey)) || {};
+  for (const choice of choices) choice.checked = saved[choice.name] === choice.value;
+} catch {}
+
+for (const form of forms) {
+  const items = form.querySelectorAll('fieldset');
+  const summary = form.querySelector('output');
+  form.addEventListener('change', () => {
+    for (const item of items) item.querySelector('.answer').hidden = true;
+    summary.textContent = '';
+    const saved = Object.fromEntries([...choices].filter(choice => choice.checked)
+      .map(choice => [choice.name, choice.value]));
+    try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    let correct = 0;
+    let missing = 0;
+    for (const item of items) {
+      const selected = item.querySelector(':checked');
+      if (!selected) missing++;
+      if (selected?.value === item.dataset.key) correct++;
+      item.querySelector('.answer').hidden = false;
+    }
+    summary.textContent = correct + ' de ' + items.length + ' correctas. Sin respuesta ' + missing + '.';
+  });
+}
+</script>
+</body>
+</html>

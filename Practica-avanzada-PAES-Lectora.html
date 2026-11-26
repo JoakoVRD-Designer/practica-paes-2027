@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Práctica avanzada PAES · Competencia Lectora</title>
+<style>
+:root{
+  --ink:#142c32;--muted:#4f646a;--brand:#14584d;--brand-deep:#104539;
+  --paper:#fff;--ground:#eef4f1;--line:#c8d7d2;--mint:#e2efe7;
+  --amber:#814706;--amber-bg:#fff0cf;--wrong:#8c3230;--wrong-bg:#f9e8e3;
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--ground);
+  font-synthesis:none
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #1d76b5;outline-offset:3px}
+a{color:var(--brand-deep);text-underline-offset:3px}
+[hidden]{display:none!important}
+.topbar{min-height:62px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 max(24px,calc((100vw - 1290px)/2));position:sticky;top:0;z-index:5}
+.identity{display:flex;align-items:center;gap:11px;white-space:nowrap;font-weight:760;letter-spacing:-.012em}
+.identity span{display:grid;place-items:center;width:31px;height:31px;border-radius:8px;background:var(--brand-deep);color:white;font-family:Georgia,serif;font-size:17px}
+.topbar small{font-size:.81rem;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:14px}
+.clock{font-variant-numeric:tabular-nums;letter-spacing:.025em;font-size:1.15rem;font-weight:750;padding:7px 11px;background:var(--mint);border-radius:6px;white-space:nowrap}
+.clock.urgent{background:var(--amber-bg);color:var(--amber)}
+.primary,.plain,.switch,.flag,.question-index button{border-radius:7px;color:var(--ink);font-weight:680;min-height:42px;border:1px solid var(--line);background:var(--paper);padding:9px 14px}
+.primary{background:var(--brand-deep);color:#fff;border-color:var(--brand-deep)}
+.primary:hover{background:var(--brand)}
+.plain:hover,.switch:hover,.flag:hover,.question-index button:hover{background:var(--mint)}
+.container{max-width:1290px;margin:0 auto;padding:30px 24px}
+.hero{border-radius:15px;overflow:hidden;background:var(--paper);display:grid;grid-template-columns:minmax(0,1.13fr) minmax(330px,.87fr);min-height:488px;border:1px solid var(--line)}
+.hero-main{background:var(--brand-deep);color:#f3f9f5;display:flex;flex-direction:column;justify-content:center;padding:clamp(36px,5vw,82px)}
+.hero-main .identity-note{color:#bfe0ce;font-size:.92rem;margin:0 0 16px;font-weight:650}
+.hero h1{font:clamp(2.75rem,5.5vw,5.25rem)/.98 Georgia,serif;letter-spacing:-.053em;margin:0}
+.hero-main p{max-width:33ch;font-size:1.04rem;line-height:1.55;margin:24px 0 0;color:#dfefe5}
+.hero-side{display:flex;justify-content:center;flex-direction:column;padding:clamp(28px,4vw,64px)}
+.hero-side h2{font-size:1.23rem;margin:0 0 16px}
+.factline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-block:1px solid var(--line);padding:16px 0;margin:0 0 21px}
+.factline div{display:grid;gap:5px}
+.factline dt{grid-row:2;color:var(--muted);font-size:.84rem}
+.factline dd{grid-row:1;font-weight:760;font-size:1.16rem;margin:0}
+.hero-side ul{margin:0 0 23px;padding-left:1.15rem;line-height:1.5;color:var(--muted);display:grid;gap:10px;font-size:.95rem}
+.hero-side .primary{width:100%;font-size:1rem}
+.hero-side .plain{margin-top:9px}
+.foot{margin:16px 2px;font-size:.87rem;color:var(--muted);display:flex;gap:17px;flex-wrap:wrap}
+.dashboard{display:grid;grid-template-columns:178px minmax(0,1fr);gap:17px}
+.navigator{align-self:start;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:16px 12px}
+.navigator h2{font-size:1rem;margin:0 0 6px}
+.navigator p{color:var(--muted);font-size:.85rem;margin:0 0 11px;line-height:1.35}
+progress{width:100%;display:block;height:8px;accent-color:var(--brand-deep);margin-bottom:12px}
+.question-index{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.question-index button{position:relative;min-height:32px;padding:4px 0;font-size:.79rem;border-radius:4px;font-variant-numeric:tabular-nums}
+.question-index button.answered{color:var(--brand-deep);background:var(--mint);border-color:#abcbbf}
+.question-index button.flagged::after{content:'';width:5px;height:5px;position:absolute;top:4px;right:4px;background:#98630a;border-radius:50%}
+.question-index button[aria-current="true"]{border:2px solid var(--brand-deep);font-weight:850}
+.legend{display:flex;flex-wrap:wrap;gap:7px 10px;margin:12px 0 0;font-size:.75rem;color:var(--muted)}
+.legend span::before{content:'';display:inline-block;width:8px;height:8px;margin-right:5px}
+.legend .marked::before{background:#98630a;border-radius:50%}
+.legend .done::before{background:#b6dccc;border:1px solid #7dafa0;border-radius:2px}
+.reader-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start;gap:14px}
+.pane{height:calc(100dvh - 118px);min-height:410px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:auto;scrollbar-color:#abc0ba transparent}
+.pane .inner{padding:24px clamp(18px,2vw,31px)}
+.reading-head,.question-head{border-bottom:1px solid var(--line);padding:0 0 14px;margin:0 0 18px}
+.reading-head p,.question-head p{margin:0 0 8px;color:var(--muted);font-size:.86rem;font-weight:650}
+.reading-head h2{font:2.05rem/1.08 Georgia,serif;letter-spacing:-.035em;margin:0}
+.passage p{font:1.06rem/1.65 Georgia,serif;margin:0 0 1em}
+.table-scroll{width:100%;overflow-x:auto;margin:15px 0}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{color:var(--brand-deep);background:var(--mint);font-weight:750}
+.passage th,.passage td{min-width:86px}
+.qform{margin:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0 0 16px;font-size:1.15rem;font-weight:760;line-height:1.38;width:100%}
+.option{display:flex;gap:10px;align-items:flex-start;padding:13px 10px;margin:0 0 8px;background:#fff;border:1px solid var(--line);border-radius:7px;font-size:.96rem;line-height:1.42;cursor:pointer}
+.option:hover{border-color:#719f91}
+.option:has(input:checked){border-color:var(--brand);background:var(--mint);box-shadow:inset 3px 0 var(--brand)}
+.option input{flex:none;accent-color:var(--brand-deep);width:17px;height:17px;margin:.1em 0 0}
+.option strong{font-weight:780}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0 0}
+.flag.is-flagged{background:var(--amber-bg);border-color:#d4a966;color:var(--amber)}
+.link-button{background:none;border:0;padding:7px 4px;color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.qnav{display:flex;justify-content:space-between;gap:8px;margin-top:23px;padding-top:15px;border-top:1px solid var(--line)}
+.qnav>button{flex:1}
+.mobile-tabs,.nav-toggle{display:none}
+.status{margin:12px 0 0;color:var(--muted);font-size:.83rem}
+.results{max-width:890px;margin:0 auto}
+.results-summary{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(20px,4vw,42px);margin-bottom:20px}
+.results h1{font:clamp(2.45rem,5.5vw,4rem)/1.02 Georgia,serif;margin:0 0 14px;letter-spacing:-.04em}
+.results h2{font-size:1.3rem;margin:0 0 13px}
+.result-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.92fr);gap:30px}
+.total{font:clamp(3.1rem,7vw,4.3rem)/1 Georgia,serif;color:var(--brand-deep);display:block;margin:0 0 6px}
+.total span{font-size:.55em;color:var(--muted)}
+.result-top p{margin:8px 0;font-size:.95rem;line-height:1.45;color:var(--muted)}
+.skill-line{display:grid;grid-template-columns:1fr auto;gap:5px;margin:12px 0;color:var(--ink);font-size:.95rem}
+.skill-line progress{grid-column:1 / -1;margin:0}
+.review-tools{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:24px 0 16px}
+.review-tools label{color:var(--muted);font-size:.92rem}
+.review-tools select{font:inherit;background:white;border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--ink);margin-left:5px}
+.review-group{border-top:1px solid var(--line);padding:16px 0}
+.review-group h3{font:1.45rem/1.2 Georgia,serif;margin:0 0 10px}
+details{color:var(--ink)}
+summary{color:var(--brand-deep);cursor:pointer;font-weight:670;padding:5px 0}
+.review-item{background:white;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:7px;padding:16px 17px;margin:10px 0}
+.review-item.good{border-left-color:var(--brand)}
+.review-item.bad{border-left-color:var(--wrong)}
+.review-item h4{font-size:1rem;margin:0 0 10px}
+.review-item p{font-size:.91rem;line-height:1.45;margin:5px 0}
+.review-item .result-detail{color:var(--muted);font-size:.84rem}
+dialog{width:min(90vw,480px);border:1px solid var(--line);border-radius:12px;padding:23px;color:var(--ink)}
+dialog::backdrop{background:rgba(13,39,38,.55)}
+dialog h2{font:1.8rem/1.12 Georgia,serif;margin:0 0 12px}
+dialog p{line-height:1.5;color:var(--muted)}
+.dialog-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:1080px){
+  .dashboard{grid-template-columns:minmax(0,1fr)}
+  .navigator{display:none}
+  .navigator.is-open{display:block}
+  .nav-toggle{display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .question-index{grid-template-columns:repeat(auto-fill,minmax(37px,1fr))}
+  .pane{height:calc(100dvh - 171px)}
+}
+@media(max-width:700px){
+  .topbar{padding:0 12px;gap:7px;min-height:57px}
+  .identity{font-size:.87rem;gap:6px}
+  .identity span{width:25px;height:25px;font-size:15px}
+  .topbar small{display:none}
+  .tools{gap:7px}
+  .tools .primary{padding:6px 9px;font-size:.82rem;min-height:35px}
+  .clock{font-size:.96rem;padding:5px 7px}
+  .container{padding:15px 12px 30px}
+  .hero{grid-template-columns:1fr;min-height:auto}
+  .hero-main{padding:34px 24px}
+  .hero h1{font-size:clamp(2.18rem,8.8vw,4.1rem)}
+  .hero-main p{margin-top:16px}
+  .hero-side{padding:24px 19px}
+  .reader-layout,.result-top{grid-template-columns:1fr}
+  .result-top{gap:12px}
+  .mobile-tabs{display:flex;gap:7px;padding:0 0 10px;position:sticky;top:56px;z-index:4;background:var(--ground)}
+  .mobile-tabs button{flex:1}
+  .mobile-tabs [aria-pressed="true"]{background:var(--brand-deep);color:white;border-color:var(--brand-deep)}
+  .reader-layout[data-mobile-view="reading"] .questions-pane,
+  .reader-layout[data-mobile-view="questions"] .reading-pane{display:none}
+  .pane{height:auto;min-height:420px}
+  .pane .inner{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="identity"><span aria-hidden="true">P</span>Práctica PAES</div>
+  <small id="header-caption">Competencia Lectora</small>
+  <div class="tools" id="tools" hidden>
+    <span id="clock" class="clock" aria-label="Tiempo restante">0:55:00</span>
+    <button class="primary" id="submit" type="button">Entregar</button>
+  </div>
+</header>
+<main class="container" id="main">
+  <section id="home">
+    <div class="hero">
+      <div class="hero-main">
+        <p class="identity-note">Competencia Lectora</p>
+        <h1>Práctica<br>avanzada</h1>
+        <p>Entrena inferencias, perspectiva y evidencia con tres lecturas nuevas.</p>
+      </div>
+      <div class="hero-side">
+        <h2>Antes de comenzar</h2>
+        <dl class="factline">
+          <div><dt>Lecturas</dt><dd>3</dd></div>
+          <div><dt>Preguntas</dt><dd>24</dd></div>
+          <div><dt>Minutos</dt><dd>55</dd></div>
+        </dl>
+        <ul>
+          <li>Marca una alternativa por pregunta. Puedes volver y cambiarla antes de entregar.</li>
+          <li>El tiempo sigue corriendo si cierras la página. Usa este mismo archivo y navegador para continuar.</li>
+        </ul>
+        <button class="primary" type="button" id="start">Comenzar práctica</button>
+        <p class="status" id="home-note">Tus respuestas se guardan en este navegador.</p>
+      </div>
+    </div>
+    <div class="foot">
+      <a href="index.html">Volver al inicio de estudio</a>
+      <a href="Ensayo-digital-Competencia-Lectora-2027.html">Ensayo completo de 65 preguntas</a>
+      <a href="Analisis-temarios-PAES-Admision-2027.pdf">Guía de temarios PDF</a>
+    </div>
+  </section>
+  <section id="exam" hidden aria-label="Práctica en curso">
+    <button type="button" id="nav-toggle" class="plain nav-toggle" aria-expanded="false" aria-controls="navigator">Ir a una pregunta</button>
+    <div class="dashboard">
+      <aside class="navigator" id="navigator" aria-label="Navegación de la práctica">
+        <h2>Preguntas</h2>
+        <p id="count" aria-live="polite"></p>
+        <progress id="progress" max="24" aria-label="Preguntas respondidas" value="0"></progress>
+        <nav class="question-index" id="index" aria-label="Ir a la pregunta"></nav>
+        <div class="legend"><span class="done">Respondida</span><span class="marked">Por revisar</span></div>
+        <p class="status" id="save-note"></p>
+      </aside>
+      <div>
+        <div class="mobile-tabs" aria-label="Vista de la práctica">
+          <button type="button" class="switch" data-view="reading" aria-pressed="true">Texto</button>
+          <button type="button" class="switch" data-view="questions" aria-pressed="false">Pregunta</button>
+        </div>
+        <div class="reader-layout" id="reader" data-mobile-view="reading">
+          <article class="pane reading-pane" id="reading-pane" aria-label="Texto de lectura" tabindex="0">
+            <div class="inner" id="reading"></div>
+          </article>
+          <section class="pane questions-pane" id="questions-pane" aria-label="Pregunta actual">
+            <div class="inner" id="item"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="results" class="results" hidden aria-label="Resultados"></section>
+</main>
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-copy"></p>
+  <form method="dialog" class="dialog-actions">
+    <button class="plain" value="cancel">Cancelar</button>
+    <button class="primary" value="ok" id="confirm-action"></button>
+  </form>
+</dialog>
+<script id="content" type="application/json">{"questions":[{"n":1,"reading":1,"skill":"I","stem":"¿Qué indica que el narrador vuelva a cubrir la fotografía con el papel calco antes de examinarla por detrás?","correct":"El examen de la fotografía le resulta más difícil de afrontar que ordenar otros papeles.","options":["El narrador sabe que la nota del reverso pertenece al estudio fotográfico.","El narrador procura que su hermana pueda conservar una copia en buenas condiciones.","El examen de la fotografía le resulta más difícil de afrontar que ordenar otros papeles.","El examen de la fotografía depende de que el narrador encuentre primero el negativo."],"key":"C","explanation":"La secuencia «sin darla vuelta» y «sobres que eran más fáciles» sitúa la fotografía como aquello que guarda para después. En ese momento todavía desconoce la nota del reverso.","pilot":false},{"n":2,"reading":1,"skill":"L","stem":"¿En qué documento aparece la información sobre el pago en dos cuotas?","correct":"En una tarjeta dentro de la revista.","options":["En las hojas de papel calco que cubrían la imagen.","En la inscripción del reverso de la fotografía.","En una tarjeta dentro de la revista.","En uno de los sobres que el narrador ordenó primero."],"key":"C","explanation":"La tarjeta estaba en la página de los crucigramas y registraba el pago del pedido en dos partes.","pilot":false},{"n":3,"reading":1,"skill":"I","stem":"¿Qué función cumplía la revista cuando el narrador solía contar la despedida?","correct":"Ayudaba a sostener una versión de los hechos compartida con su hermana.","options":["Ayudaba a sostener una versión de los hechos compartida con su hermana.","Daba a las visitas un motivo para preguntar cuánto duró el viaje del padre.","Permitía a la hermana establecer por su cuenta cuándo llegó el narrador al andén.","Ponía de manifiesto ante las visitas la existencia de una segunda revista."],"key":"A","explanation":"Su hermana tenía incorporado el momento exacto en que buscaba la revista y le dejaba continuar. El objeto formaba parte de una manera repetida de contar el viaje.","pilot":false},{"n":4,"reading":1,"skill":"E","stem":"¿Qué afirmación sobre la fotografía puede sostenerse con la evidencia del texto?","correct":"Registra indicios de la escena y del pedido, y deja partes de la despedida sin resolver.","options":["Demuestra que el padre encargó la primera copia y que el narrador pagó por un duplicado.","Registra indicios de la escena y del pedido, y deja partes de la despedida sin resolver.","Fue tomada dos semanas después de la partida y permite comparar el andén de ambos días.","Permite comprobar la causa por la que el muchacho bajó del carro y quién le entregó la revista."],"key":"B","explanation":"El tren, reloj y bufanda están en la imagen. La anotación refiere la fecha del encargo. La conversación, la entrega de la revista y el momento de la toma requieren otra evidencia.","pilot":false},{"n":5,"reading":1,"skill":"I","stem":"¿Qué expresa la comparación entre los recuerdos superpuestos y una hoja de calco que se corre?","correct":"El narrador conserva imágenes que se parecen, aunque no puede alinearlas en una sola versión.","options":["El narrador conserva imágenes que se parecen, aunque no puede alinearlas en una sola versión.","El recuerdo más antiguo se borra en cuanto el narrador examina documentos posteriores.","El narrador agrega información a sus recuerdos de la misma forma en que se restaura una imagen.","El papel de la caja conserva marcas que la familia confundió con señales de la despedida."],"key":"A","explanation":"La mano aparece en dos imágenes con un desplazamiento importante: en una sostiene la bufanda y en otra la revista. La metáfora presenta el desajuste entre ambas.","pilot":false},{"n":6,"reading":1,"skill":"E","stem":"Si se narrara la historia desde la perspectiva de la hermana, ¿qué efecto propio de la versión actual quedaría menos directamente accesible?","correct":"La vacilación íntima del narrador al intentar distinguir un recuerdo de una historia escuchada.","options":["El registro material de que el pedido de la copia se pagó en más de una cuota.","La vacilación íntima del narrador al intentar distinguir un recuerdo de una historia escuchada.","La manera en que la hermana había participado en el relato ante las visitas.","La posibilidad de que la hermana proponga hablar de la experiencia con su hija."],"key":"B","explanation":"La primera persona permite seguir cómo aparecen y se corrigen las imágenes mentales. Un cambio de perspectiva podría conservar los documentos y acciones observables, pero daría acceso distinto a esa vacilación.","pilot":false},{"n":7,"reading":1,"skill":"I","stem":"¿Qué sugiere la petición del narrador de que su hermana «esta vez empezara»?","correct":"Está dispuesto a escuchar otra forma de contar un episodio que solía conducir él.","options":["Está dispuesto a escuchar otra forma de contar un episodio que solía conducir él.","Quiere que su hermana compruebe delante de su hija que la revista era la del viaje.","Prefiere cederle a su hermana la tarea de ordenar los documentos de su padre.","Considera que su hermana estuvo más cerca del quiosco y por ello puede asegurar qué pasó."],"key":"A","explanation":"La escena final modifica el reparto de la palabra. Antes ella preparaba el objeto y él seguía con la historia. Ahora él le ofrece iniciar el relato.","pilot":false},{"n":8,"reading":1,"skill":"I","stem":"¿Qué conflicto organiza el texto?","correct":"La dificultad de revisar un recuerdo familiar que había tomado la forma de una historia segura.","options":["La dificultad de revisar un recuerdo familiar que había tomado la forma de una historia segura.","La necesidad de establecer quién pagó la copia antes de devolverla al estudio.","La decisión de la hermana sobre cuándo presentar a su hija los papeles de la familia.","El desacuerdo acerca de quién debería conservar los objetos que dejó el padre."],"key":"A","explanation":"La caja pone en contacto un relato ensayado con recuerdos incompletos y nuevos documentos. El cambio decisivo es la disposición del narrador a cambiar su relación con esa historia.","pilot":false},{"n":9,"reading":2,"skill":"I","stem":"¿Por qué la observación del visitante da lugar a una distinción entre el objeto, la luz y la producción de la imagen?","correct":"La apariencia que atribuye al pañuelo depende de condiciones que varían entre la sala y la pantalla.","options":["La diferencia entre ambas apariencias permite identificar cuánto cambiaron los pigmentos.","El teléfono registra el color bajo la luz de la sala y permite corregir lo que el ojo percibe allí.","El contraste entre las dos imágenes permite reconstruir las condiciones de luz del taller.","La apariencia que atribuye al pañuelo depende de condiciones que varían entre la sala y la pantalla."],"key":"D","explanation":"El contraste entre pantalla y sala muestra que un mismo objeto puede verse distinto. La tesis del artículo separa estado de la superficie, luz y decisiones de captura o presentación.","pilot":false},{"n":10,"reading":2,"skill":"L","stem":"¿Qué incluyó el equipo en el registro para poder repetir las fotografías de la región?","correct":"La posición de la lámpara y la exposición de la cámara.","options":["La firma del pintor y la fecha exacta del cuadro.","La posición de la lámpara y la exposición de la cámara.","La ubicación del visitante y el modelo de su teléfono.","La altura de la cartela y el tamaño de los marcos de sala."],"key":"B","explanation":"El tercer párrafo especifica la carta de colores junto con la posición de la luz y la exposición. Esos datos permitían repetir la toma.","pilot":false},{"n":11,"reading":2,"skill":"E","stem":"Una nota de prensa afirma que la fotografía posterior prueba cómo veía el pañuelo la persona que pintó el retrato. ¿Cuál es la objeción decisiva según el texto?","correct":"La serie compara dos estados del cuadro, después de décadas de posibles cambios en los pigmentos.","options":["La carta de colores permite reproducir la toma, aunque en el catálogo se haya ajustado el fondo.","La ampliación de una de las imágenes para el deslizador altera el tamaño aparente de algunos detalles.","La serie compara dos estados del cuadro, después de décadas de posibles cambios en los pigmentos.","La iluminación de sala no se repitió al preparar la imagen ajustada para el catálogo."],"key":"C","explanation":"El procedimiento permite comparar estados recientes bajo condiciones similares. La capa inferior y los pigmentos pudieron cambiar con los años, por lo que hace falta evidencia histórica adicional.","pilot":false},{"n":12,"reading":2,"skill":"I","stem":"¿Qué relación guardan las dos series de imágenes descritas antes de la tabla?","correct":"Responden a fines diferentes y por eso justifican decisiones distintas sobre su producción.","options":["La segunda corrige errores de iluminación que previamente invalidaron la primera.","La primera reproduce la impresión en sala y la segunda mantiene constantes las condiciones.","Ambas fueron pensadas para estimar la misma diferencia de color mediante procedimientos alternativos.","Responden a fines diferentes y por eso justifican decisiones distintas sobre su producción."],"key":"D","explanation":"Una serie se repite para medir una diferencia. La segunda adapta el fondo para que la imagen sirva para reconocer la obra en el catálogo.","pilot":false},{"n":13,"reading":2,"skill":"E","stem":"Un investigador quiere estimar si una mancha abarcaba más superficie antes del tratamiento. ¿Qué evidencia debe priorizar y por qué?","correct":"La pareja de fotografías, porque mantiene la escala comparable entre ambas.","options":["El deslizador, porque amplía una imagen y con ello aumenta la precisión comparativa.","Las imágenes del catálogo, porque ajustar el blanco del fondo indica el tamaño original.","La foto final con explicación, porque su registro escrito reemplaza el estado anterior.","La pareja de fotografías, porque mantiene la escala comparable entre ambas."],"key":"D","explanation":"La tabla y el párrafo siguiente asocian la pareja de fotos con control de escala. El deslizador ayuda a ubicar el borde, pero la ampliación afecta la comparación de tamaño.","pilot":false},{"n":14,"reading":2,"skill":"I","stem":"¿Qué función cumple la referencia a volver a examinar la pintura en veinte años?","correct":"Ilustra cómo un registro técnico permite contrastar observaciones futuras con un punto de partida.","options":["Ilustra cómo un registro técnico permite contrastar observaciones futuras con un punto de partida.","Explica por qué el aspecto de la capa original puede conservarse durante veinte años.","Justifica realizar futuras fotografías aunque se pierdan los datos de las primeras.","Calcula el plazo durante el cual seguirán disponibles las imágenes del catálogo."],"key":"A","explanation":"Anotar lámpara, cámara y carta de colores permite a otro equipo interpretar y repetir procedimientos. El plazo funciona como ejemplo de valor futuro.","pilot":false},{"n":15,"reading":2,"skill":"E","stem":"¿Qué gana la cartela al cambiar «restitución del color» por «apariencia tras el tratamiento»?","correct":"Describe un estado observado y evita atribuirle una identidad histórica que no se comprobó.","options":["Aclara que el tratamiento conservó la relación entre los colores tal como se veía antes de intervenir.","Describe un estado observado y evita atribuirle una identidad histórica que no se comprobó.","Precisa qué parte del cambio se debe al retiro de la capa y qué parte se debe a los pigmentos.","Identifica cuál de las dos imágenes registra con mayor fidelidad la luz que recibe hoy la pintura."],"key":"B","explanation":"«Apariencia tras el tratamiento» delimita lo que ve la persona en el presente. «Restitución» puede sugerir que se recuperó el color de un momento anterior sin verificarlo.","pilot":false},{"n":16,"reading":2,"skill":"I","stem":"¿Qué idea sintetiza mejor el artículo?","correct":"La utilidad de una imagen depende de cómo se produjo y de la pregunta que se intenta responder.","options":["La dificultad principal de documentar una restauración consiste en reproducir la iluminación de la sala.","La utilidad de una imagen depende de cómo se produjo y de la pregunta que se intenta responder.","Las comparaciones de color son posibles cuando se recupera el aspecto inicial de la obra.","Las imágenes que conservan las condiciones de captura deberían sustituir a las imágenes ajustadas."],"key":"B","explanation":"El cierre retoma el contraste entre reconocer una obra y comparar sus transformaciones. Son usos distintos que requieren criterios de producción distintos.","pilot":false},{"n":17,"reading":3,"skill":"I","stem":"¿Por qué la pregunta «cuántas sillas se habían intervenido» revela una limitación del primer informe?","correct":"Las órdenes registran intervenciones y un mismo mueble puede generar varias.","options":["Varias sillas pueden volver a la sala juntas aunque cada una haya esperado una pieza diferente.","Cada biblioteca usa criterios distintos para decidir si abre una orden por una misma falla.","Las órdenes de reparación cerradas no indican cuánto se gastó en los reemplazos.","Las órdenes registran intervenciones y un mismo mueble puede generar varias."],"key":"D","explanation":"Una orden equivale a una intervención registrada, mientras una silla puede generar varias. La cantidad de órdenes por sí sola no permite obtener el total de muebles distintos.","pilot":false},{"n":18,"reading":3,"skill":"E","stem":"Una autoridad cita las inspecciones de salida como prueba de que las sillas reparadas duraron todo el año. ¿Qué conclusión permiten esas inspecciones?","correct":"Las sillas inspeccionadas reunían las condiciones para regresar a la sala al salir del taller.","options":["Las sillas inspeccionadas prestaron servicio durante todos los días en que estuvieron disponibles.","Las intervenciones registradas fueron adecuadas para la frecuencia de uso de cada biblioteca.","Las reparaciones examinadas duraron hasta que las bibliotecas emitieron las órdenes siguientes.","Las sillas inspeccionadas reunían las condiciones para regresar a la sala al salir del taller."],"key":"D","explanation":"La inspección responde por el estado del mueble al salir y permite autorizar su regreso. La duración exige observación posterior.","pilot":false},{"n":19,"reading":3,"skill":"I","stem":"¿Qué característica vuelve problemática la comparación por meses entre ambas bibliotecas?","correct":"Los muebles se usan con distinta frecuencia en cada lugar.","options":["Las órdenes se registran por intervención y el informe compara sillas por separado.","El tiempo fuera de servicio depende de cuánto tarda el taller en recibir las piezas.","Los muebles se usan con distinta frecuencia en cada lugar.","Cada biblioteca tiene una cantidad distinta de sillas disponibles después de una reparación."],"key":"C","explanation":"La biblioteca central usa sillas diariamente y la otra mensualmente. Un mismo lapso implica cargas de uso distintas.","pilot":false},{"n":20,"reading":3,"skill":"L","stem":"¿Qué información se propuso registrar por silla además de los días disponible y los días de espera?","correct":"La razón por la que regresaba al taller.","options":["El nombre de la persona que aprobaba el pago.","La superficie de la sala donde se guardaba.","La razón por la que regresaba al taller.","El número de reuniones en las otras bibliotecas."],"key":"C","explanation":"En el tercer párrafo la propuesta incluye los días disponibles, los de espera y el motivo de regreso.","pilot":false},{"n":21,"reading":3,"skill":"E","stem":"¿Qué razón sostiene la objeción de quienes temían una evaluación más estricta?","correct":"Puede incentivar reemplazos fáciles de justificar y reducir las oportunidades de aprender qué arreglos funcionan.","options":["Puede incentivar reemplazos fáciles de justificar y reducir las oportunidades de aprender qué arreglos funcionan.","El seguimiento de cada mueble sirve para confirmar que elegir la intervención de menor costo siempre es preferible.","Los contratos futuros quedarán sin un criterio común para pagar órdenes y seleccionar los talleres.","La inspección más exigente demuestra que las sillas existentes son demasiado antiguas para volver a las salas."],"key":"A","explanation":"La objeción apunta a un incentivo. Los responsables podrían dejar de reparar piezas que merecen un intento si el indicador favorece decisiones fáciles de defender.","pilot":false},{"n":22,"reading":3,"skill":"I","stem":"¿Qué idea desarrolla el contraste entre las dos sillas del quinto párrafo?","correct":"La decisión combina duración, disponibilidad del mueble y necesidades de la sala.","options":["Toda reparación breve debe registrarse como una condición temporal y toda reparación larga como una condición definitiva.","La mejor decisión consiste en preferir el arreglo más durable en cualquier contexto de uso.","La decisión combina duración, disponibilidad del mueble y necesidades de la sala.","Las sillas que regresan al taller sirven para estimar cuántas piezas deberían sustituirse por año."],"key":"C","explanation":"El ejemplo introduce escenarios con restricciones diferentes. Una mayor duración puede compensar la espera cuando hay sillas de reserva. En una apertura urgente importa la disponibilidad.","pilot":false},{"n":23,"reading":3,"skill":"E","stem":"¿Qué dato adicional ayudaría más a comparar dos arreglos realizados a sillas que tienen el mismo costo y tardan lo mismo en repararse?","correct":"Cuántos días de uso efectivo resiste cada una antes de requerir otra intervención.","options":["Cuántos meses habían transcurrido desde la compra de cada silla al hacer el arreglo.","Cuántos días de uso efectivo resiste cada una antes de requerir otra intervención.","Qué piezas sustituyó el taller en cada silla antes de la inspección de salida.","Cuántos días tardó el taller en cerrar las órdenes de otras sillas que esperaban piezas."],"key":"B","explanation":"La pregunta compara arreglos con costo y tiempo de taller iguales. Los días de uso efectivo y la necesidad de otra reparación agregan la evidencia de duración que permite diferenciarlos.","pilot":false},{"n":24,"reading":3,"skill":"I","stem":"¿Qué sentido adquiere «segunda vida» al final de la columna?","correct":"Pasa de nombrar una promesa del plan a plantear una pregunta sobre el uso devuelto al mueble.","options":["Pasa de designar el trabajo del taller a medir el número de sillas intervenidas.","Refiere al tiempo total de trabajo que la biblioteca ahorra al conservar sus muebles.","Plantea cuánto puede prolongarse la vida de una silla si se repite el mismo arreglo.","Pasa de nombrar una promesa del plan a plantear una pregunta sobre el uso devuelto al mueble."],"key":"D","explanation":"La expresión permanece en el informe y ahora se acompaña de una pregunta verificable sobre el uso recuperado. Ese cambio vincula el inicio y el cierre.","pilot":false}],"readings":[{"n":1,"title":"La copia del regreso","genre":"Relato","p":["Mi hermana me mandó una caja con los papeles de nuestro padre. En el fondo, entre dos hojas de papel calco, venía una fotografía de la estación donde habíamos ido a despedirlo. Reconocí el reloj junto al andén y el borde de mi bufanda, desenfocado en una esquina. Volví a poner la fotografía bajo el papel calco sin darla vuelta. Desde que abrí la caja me había prometido ordenar las cosas antes del domingo, y encontré varios sobres que eran más fáciles de clasificar.","Durante años había contado que aquel tren salió cuando yo todavía estaba en el quiosco. Decía que había ido a comprarle a papá una revista y que, al regresar, vi el extremo del último carro detrás del muro. Mi hermana había aprendido la historia de memoria. Si alguna visita preguntaba por el viaje, ella buscaba entonces la revista en la repisa, la abría por la página de los crucigramas y me dejaba llegar a la parte del muro. Era la única colaboración que yo le pedía.","En la tarde volvió a llamarme. Quería saber si había encontrado un recibo del estudio fotográfico. Dijo que allí figuraba la fecha del encargo y que a ella le interesaba anotar quién había pedido la copia. Yo no recordaba que en la estación hubiera habido ningún fotógrafo. Le pregunté si la foto venía de papá. «Da vuelta la copia», me dijo. Luego añadió el nombre de una empleada del quiosco, una mujer a la que nunca había pensado recordar.","Detrás de la fotografía había una frase escrita con lápiz azul que decía «Copia pedida por el muchacho de la bufanda». Abajo, alguien había anotado una fecha: dos semanas después de que saliera el tren. Abrí la revista. En la página de los crucigramas encontré una tarjeta que decía que el pedido se había pagado en dos cuotas. El papel mantenía una mancha circular, como si en algún momento hubiese sido usado para apoyar una taza.","Entonces recordé a medias los minutos previos a la partida. Veo un asiento duro, el cierre de una maleta que mi padre trataba de subir y mi mano en el borde de la bufanda. Debajo de esa imagen, como cuando una hoja de calco se corre un poco, veo la misma mano con una revista. Puedo recordar el enojo que tuve cuando él me pidió que subiera a acomodar la maleta y yo le dije que no alcanzaba. También recuerdo que no llevaba nada en las manos al bajar del carro. La revista permaneció arriba, sobre un asiento, hasta que alguien del quiosco me buscó desde la otra punta del andén y me entregó una igual.","Esa última escena puede pertenecer a otro día. Podría ser incluso una de las historias que me contaron después. La fotografía tiene un tren quieto, un reloj y el borde de una bufanda. A mí me habría gustado que al agrandarla apareciera la revista o, mejor todavía, que se oyera lo que dijimos. Volví a guardar la fotografía sin pedir otra copia.","El domingo llegó mi hermana. Encontró la tarjeta sobre la mesa y se sentó en el único sillón que quedaba libre. Me preguntó si quería que tocáramos el tema al día siguiente, cuando viniera su hija. Le pasé la revista y le dije que, si alguien preguntaba, me gustaría que esta vez empezara ella. Mi hermana buscó los crucigramas por costumbre y se detuvo antes de abrirlos."]},{"n":2,"title":"Ver de cerca un color","genre":"Artículo de divulgación","p":["En una exposición de pintura de caballete, un visitante levantó su teléfono frente a un retrato pintado hacía más de un siglo. En la pantalla, el pañuelo de la figura parecía azul profundo. En la sala, a simple vista, se veía casi gris. Una de las cartelas de la exposición hablaba de una «restitución del color». El visitante preguntó, con razón, cuál de las dos imágenes mostraba el color restituido. La pregunta obligaba a distinguir tres cosas: el color del objeto, la luz bajo la que se observa y las decisiones de quien produce una imagen de él.","Algunas capas transparentes de protección cambian con el tiempo. Si una capa torna amarillenta, puede modificar la apariencia del color que hay debajo. Los pigmentos también pueden alterarse. Retirar una capa oscurecida puede cambiar lo que se ve en la superficie actual. Para hablar de la época en que se pintó el retrato haría falta otra clase de evidencia. Tras la limpieza, la capa inferior sigue siendo una capa que pasó por muchos años de exposición a condiciones distintas de las del taller.","Antes del tratamiento, el equipo fotografió una pequeña región junto a una carta de colores y anotó la posición de la lámpara y la exposición de la cámara. Repitió la operación después con la misma iluminación y configuración. El equipo podía así comparar el antes y el después bajo condiciones semejantes. En otra imagen, preparada para la difusión, ajustó el balance del fondo blanco para que se pareciera a lo que veía en la sala. Publicó ambas series con propósitos distintos: una permitía comparar un cambio; la otra ayudaba a identificar la obra en el catálogo.","El equipo ensayó entonces tres maneras de presentar el tratamiento. En la sala 1 se mostró una pareja de fotografías tomadas con el mismo procedimiento, en tamaños equivalentes. En la sala 2 aparecía un deslizador que superponía las fotografías, pero se había ampliado digitalmente una de ellas para ajustar los bordes. En la sala 3 se veía una fotografía final y, debajo, una breve explicación del proceso.",{"headers":["Presentación","Qué se mantiene estable","Qué cuesta comparar"],"rows":[["Pareja de fotos","La escala y la forma de captura.","La ubicación exacta de una mota en imágenes separadas."],["Deslizador","La zona visible al mover el control.","El tamaño aparente de detalles ampliados."],["Foto y explicación","El resultado y el registro escrito del proceso.","El aspecto de la región antes del tratamiento."]]},"No se eligió la misma presentación para todo. Para responder si se había limpiado cierto borde, el deslizador permitía encontrarlo sin ir de una página a otra. Para determinar si una mancha abarcaba una superficie mayor antes de la limpieza, la pareja de fotos ofrecía mejores condiciones. Y si alguien quisiera volver a examinar la obra en veinte años, agradecería que el registro conservara el detalle sobre lámpara, cámara y carta de colores, que por sí solos no harían más atractiva la exposición.","Por eso una cartela más precisa podría decir «apariencia tras el tratamiento». Al leer esa frase, el visitante podría formular una pregunta diferente: qué diferencias son visibles y con qué se comparan. Que una imagen sea más fácil de mirar suele ser una buena razón para usarla en un catálogo. Que permita controlar lo que cambió entre dos observaciones requiere otro tipo de decisión."]},{"n":3,"title":"¿Qué cuenta como una reparación?","genre":"Columna argumentativa","p":["El plan de bibliotecas de una provincia anunció que sus sillas tendrían una segunda vida. El informe de fin de año mostraba 140 reparaciones y solo 30 reemplazos. En una reunión, la coordinadora pasó la planilla y alguien preguntó cuántas sillas se habían intervenido. El total de reparaciones contaba cada orden cerrada. Algunas sillas tenían tres órdenes y otras una. El informe contestaba cuánto trabajo se había realizado. Todavía faltaba saber durante cuánto tiempo había sido posible volver a usar cada silla.","El contrato definía como exitosa una reparación si el mueble pasaba una inspección al salir del taller. Era un criterio útil para decidir qué sillas podían volver a las salas. También permitía cerrar los pagos con un documento común. Aun así, una silla con dos patas flojas a los tres meses podía haber pasado la inspección inicial. Verificar un estado en una fecha no responde por sí mismo una pregunta sobre el tiempo.","Para construir un seguimiento se propuso identificar cada silla y registrar cuántos días estaba disponible, cuántos esperaba en el taller y por qué regresaba. En la biblioteca central, varias de las sillas reparadas se usaban los siete días de la semana. En una sala de un pueblo vecino, los muebles solo se usaban en reuniones mensuales. Comparar meses transcurridos sin tener en cuenta el uso habría premiado la silla que menos se ocupaba. Comparar días de servicio o estimar frecuencia de uso resulta más razonable, aunque ambas medidas dependen de que se anote con criterios parecidos en todos los establecimientos.","Hubo una objeción comprensible. Quienes apoyaban el plan temían que una medición más estricta hiciera que cada biblioteca optara por reemplazar de inmediato sus muebles menos resistentes. Eso daría números más fáciles de justificar, pero eliminaría oportunidades de reparar piezas costosas o de aprender qué tipo de arreglo funciona. Para evitar ese incentivo, se propuso que el informe mostrara por separado seguridad, duración, tiempo fuera de servicio y costo de cada tipo de intervención.","Conviene imaginar un caso concreto. Una silla reparada en un día funciona durante cuatro meses y vuelve al taller por una unión que se había soltado. Otra espera tres meses a que llegue una pieza y permanece firme durante un año después. La segunda podría ser superior si la biblioteca necesita muebles durables y mientras tanto tiene sillas de reserva. La primera podría servir mejor si la sala va a abrir mañana y existe un plan para reemplazar la unión más adelante. El seguimiento aporta información para decidir. El contexto aclara qué información se vuelve decisiva.","Al final, la coordinadora mantuvo el total de reparaciones en la primera columna. Añadió otro conjunto de columnas para que el equipo pudiera seguir una silla concreta desde el primer día en que entraba al taller. La frase «segunda vida» siguió al comienzo del informe. Ganó, después de las comillas, una pregunta que el número grande había dejado sin responder: cuánto uso pudo devolver el trabajo realizado."]}]}</script>
+<script>
+'use strict';
+const limit = 55 * 60 * 1000;
+const storageKey = 'paes-lectora-practica-avanzada-v1';
+const {readings, questions} = JSON.parse(document.getElementById('content').textContent);
+const names = {L: 'Localizar', I: 'Interpretar', E: 'Evaluar'};
+const byId = id => document.getElementById(id);
+const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+}[c]));
+let state = null;
+let saved = true;
+let activeReading = null;
+let filter = 'all';
+let confirmAction = null;
+let lastTimerText = '';
+const index = byId('index');
+const dialog = byId('confirm');
+
+function parseState(raw) {
+  const val = JSON.parse(raw);
+  if (!val || val.version !== 1 || !Array.isArray(val.answers) ||
+      val.answers.length !== questions.length || !val.answers.every(a => a === null || /^[ABCD]$/.test(a)) ||
+      !Array.isArray(val.flags) || val.flags.length !== questions.length ||
+      !val.flags.every(f => typeof f === 'boolean') ||
+      !Number.isInteger(val.current) || val.current < 0 || val.current >= questions.length ||
+      !Number.isFinite(val.deadline) || ![null, 'manual', 'time'].includes(val.finished)) return null;
+  return val;
+}
+try { state = parseState(localStorage.getItem(storageKey)); }
+catch { saved = false; }
+
+function reflectStorage() {
+  byId('save-note').textContent = saved ? 'Guardado en este navegador.' : 'No se pudo guardar. Mantén esta página abierta.';
+  byId('home-note').textContent = saved ? 'Tus respuestas se guardan en este navegador.' : 'El navegador bloqueó el guardado.';
+}
+
+function persist() {
+  try {
+    if (state) localStorage.setItem(storageKey, JSON.stringify(state));
+    else localStorage.removeItem(storageKey);
+    saved = true;
+  } catch { saved = false; }
+  reflectStorage();
+}
+
+function openView(view) {
+  for (const id of ['home', 'exam', 'results']) byId(id).hidden = (view !== id);
+  byId('tools').hidden = view !== 'exam';
+  byId('header-caption').hidden = view !== 'results';
+}
+
+function passage(reading) {
+  return reading.p.map(block => {
+    if (typeof block === 'string') return '<p>' + escapeHtml(block) + '</p>';
+    const cells = (row, tag) => row.map(value =>
+      '<' + tag + (tag === 'th' ? ' scope="col"' : '') + '>' + escapeHtml(value) + '</' + tag + '>'
+    ).join('');
+    return '<div class="table-scroll" tabindex="0"><table><thead><tr>' + cells(block.headers, 'th') +
+      '</tr></thead><tbody>' + block.rows.map(row => '<tr>' + cells(row, 'td') + '</tr>').join('') + '</tbody></table></div>';
+  }).join('');
+}
+
+function showMobile(view) {
+  byId('reader').dataset.mobileView = view;
+  document.querySelectorAll('[data-view]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.view === view)));
+}
+
+function drawIndex() {
+  const count = state.answers.filter(Boolean).length;
+  byId('count').textContent = count + ' de ' + questions.length + ' respondidas';
+  byId('progress').value = count;
+  if (!index.childElementCount) {
+    index.innerHTML = questions.map((q, n) =>
+      '<button type="button" data-jump="' + n + '">' + q.n + '</button>').join('');
+  }
+  for (const [i, btn] of Array.from(index.children).entries()) {
+    btn.classList.toggle('answered', Boolean(state.answers[i]));
+    btn.classList.toggle('flagged', state.flags[i]);
+    btn.setAttribute('aria-current', String(state.current === i));
+    btn.setAttribute('aria-label', 'Pregunta ' + (i + 1) + ', ' +
+      (state.answers[i] ? 'respondida' : 'sin respuesta') + (state.flags[i] ? ', marcada para revisar' : ''));
+  }
+}
+
+function rememberAnswers() {
+  drawIndex();
+  const clear = byId('clear');
+  if (clear) clear.disabled = !state.answers[state.current];
+  const flag = byId('flag');
+  if (flag) {
+    const on = state.flags[state.current];
+    flag.classList.toggle('is-flagged', on);
+    flag.setAttribute('aria-pressed', String(on));
+    flag.textContent = on ? 'Quitar marca' : 'Marcar para revisar';
+  }
+  persist();
+}
+
+function drawQuestion(focus) {
+  const q = questions[state.current];
+  if (activeReading !== q.reading) {
+    const r = readings[q.reading - 1];
+    byId('reading').innerHTML = '<header class="reading-head"><p>Lectura ' + r.n + ' de ' + readings.length + ' / ' +
+      escapeHtml(r.genre) + '</p><h2>' + escapeHtml(r.title) +
+      '</h2></header><div class="passage">' + passage(r) + '</div>';
+    byId('reading-pane').scrollTop = 0;
+    activeReading = q.reading;
+  }
+  const letter = state.answers[state.current];
+  const options = q.options.map((opt, i) => {
+    const k = 'ABCD'[i];
+    return '<label class="option"><input type="radio" name="option" value="' + k + '"' +
+      (k === letter ? ' checked' : '') + '><span><strong>' + k + ')</strong> ' + escapeHtml(opt) + '</span></label>';
+  }).join('');
+  byId('item').innerHTML = '<header class="question-head"><p>Pregunta ' + q.n + ' de ' + questions.length + '</p></header>' +
+    '<form class="qform"><fieldset><legend id="stem" tabindex="-1">' + escapeHtml(q.stem) +
+    '</legend>' + options + '</fieldset></form>' +
+    '<div class="quick"><button class="flag" id="flag" type="button"></button>' +
+    '<button class="link-button" id="clear" type="button">Quitar respuesta</button></div>' +
+    '<div class="qnav"><button class="plain" id="previous" type="button"' +
+    (state.current === 0 ? ' disabled' : '') + '>Anterior</button><button class="primary" id="next" type="button">' +
+    (state.current === questions.length - 1 ? 'Entregar práctica' : 'Siguiente') + '</button></div>';
+  byId('questions-pane').scrollTop = 0;
+  rememberAnswers();
+  if (focus) byId('stem').focus({preventScroll: true});
+}
+
+function start() {
+  if (state) return;
+  state = {
+    version: 1, deadline: Date.now() + limit, finished: null, current: 0,
+    answers: Array(questions.length).fill(null), flags: Array(questions.length).fill(false)
+  };
+  openView('exam');
+  showMobile('reading');
+  const mobile = matchMedia('(max-width:700px)').matches;
+  drawQuestion(!mobile);
+  if (mobile) byId('reading-pane').focus({preventScroll:true});
+  updateClock();
+}
+
+function goto(n) {
+  if (!active() || n < 0 || n >= questions.length) return;
+  const moved = questions[state.current].reading !== questions[n].reading;
+  state.current = n;
+  const mobile = matchMedia('(max-width:700px)').matches;
+  showMobile(moved ? 'reading' : 'questions');
+  byId('navigator').classList.remove('is-open');
+  byId('nav-toggle').setAttribute('aria-expanded', 'false');
+  drawQuestion(!mobile || !moved);
+  if (mobile && moved) byId('reading-pane').focus({preventScroll:true});
+  if (mobile) window.scrollTo(0,0);
+}
+
+function timeLabel(ms) {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  const last = String(sec % 60).padStart(2, '0');
+  const min = String(Math.floor(sec / 60) % 60).padStart(2, '0');
+  return Math.floor(sec/3600) + ':' + min + ':' + last;
+}
+
+function updateClock() {
+  if (!state || state.finished) return;
+  const remaining = state.deadline - Date.now();
+  if (remaining <= 0) {
+    finish('time');
+    return;
+  }
+  const str = timeLabel(remaining);
+  if (str !== lastTimerText) {
+    byId('clock').textContent = str;
+    byId('clock').setAttribute('aria-label', 'Tiempo restante: ' + str);
+    byId('clock').classList.toggle('urgent', remaining <= 300000);
+    lastTimerText = str;
+  }
+}
+
+function ask(title, copy, actionName, action) {
+  if (dialog.open) return;
+  confirmAction = action;
+  dialog.returnValue = '';
+  byId('confirm-title').textContent = title;
+  byId('confirm-copy').textContent = copy;
+  byId('confirm-action').textContent = actionName;
+  dialog.showModal();
+}
+
+function active() {
+  updateClock();
+  return state && !state.finished;
+}
+
+function askSubmit() {
+  if (!active()) return;
+  const blank = state.answers.filter(a => !a).length;
+  const status = blank === 1 ? 'Queda una pregunta sin responder. ' : blank > 1 ?
+    'Quedan ' + blank + ' preguntas sin responder. ' : '';
+  const copy = status + 'Al entregar se abrirá la corrección y terminará este intento.';
+  ask('¿Entregar la práctica?', copy, 'Entregar', () => finish('manual'));
+}
+
+function finish(reason) {
+  if (!state || state.finished) return;
+  state.finished = Date.now() >= state.deadline ? 'time' : reason;
+  if (dialog.open) dialog.close('cancel');
+  persist();
+  openView('results');
+  filter = 'all';
+  drawResults();
+  window.scrollTo(0,0);
+  byId('results-title').focus({preventScroll:true});
+}
+
+function resultOf(q) {
+  const response = state.answers[q.n - 1];
+  return {response, correct: response === q.key};
+}
+
+function drawResults() {
+  const correct = questions.filter(q => resultOf(q).correct).length;
+  const omitted = state.answers.filter(a => !a).length;
+  const skillRows = Object.entries(names).map(([kind,label]) => {
+    const group = questions.filter(q => q.skill === kind);
+    const marks = group.filter(q => resultOf(q).correct).length;
+    return '<div class="skill-line"><span>' + label + '</span><strong>' + marks + ' / ' + group.length +
+      '</strong><progress aria-label="' + label + '" value="' + marks + '" max="' + group.length + '"></progress></div>';
+  }).join('');
+  byId('results').innerHTML = '<div class="results-summary"><h1 id="results-title" tabindex="-1">Tu resultado</h1>' +
+    '<div class="result-top"><div><strong class="total">' + correct + ' <span>/ ' + questions.length + '</span></strong>' +
+    '<p>Aciertos' + (state.finished === 'time' ? ' / Tiempo terminado' : '') + '</p><p>Incorrectas: <strong>' +
+    (questions.length - correct - omitted) + '</strong>. Sin respuesta: <strong>' + omitted +
+    '</strong>.</p></div><div><h2>Por habilidad</h2>' +
+    skillRows + '</div></div></div><div class="review-tools"><h2>Revisión de respuestas</h2>' +
+    '<label>Mostrar<select id="filter"><option value="all">Todas</option><option value="bad">Incorrectas</option>' +
+    '<option value="blank">Sin responder</option><option value="flag">Marcadas</option></select></label>' +
+    '<button type="button" class="plain" id="restart">Iniciar un nuevo intento</button></div><div id="review"></div>';
+  drawReview();
+}
+
+function drawReview() {
+  const included = questions.filter(q => {
+    const r = resultOf(q);
+    if (filter === 'bad') return r.response && !r.correct;
+    if (filter === 'blank') return !r.response;
+    if (filter === 'flag') return state.flags[q.n - 1];
+    return true;
+  });
+  byId('review').innerHTML = included.length ? readings.map(r => {
+    const rows = included.filter(q => q.reading === r.n);
+    if (!rows.length) return '';
+    const cards = rows.map(q => {
+      const { response, correct } = resultOf(q);
+      const quality = correct ? 'good' : response ? 'bad' : '';
+      return '<article class="review-item ' + quality + '"><h4>' + q.n + '. ' + escapeHtml(q.stem) +
+        '</h4><p class="result-detail">' + names[q.skill] + (q.pilot ? ' / Piloto' : '') +
+        '</p><p>Tu respuesta: <strong>' + (response || 'omitida') + '</strong>. Correcta: <strong>' +
+        q.key + '</strong> ' + escapeHtml(q.correct) + '</p><p>' + escapeHtml(q.explanation) + '</p></article>';
+    }).join('');
+    return '<section class="review-group"><h3>' + escapeHtml(r.title) +
+      '</h3><details><summary>Volver al texto</summary><div class="passage">' + passage(r) +
+      '</div></details>' + cards + '</section>';
+  }).join('') : '<p role="status">No hay preguntas para este filtro.</p>';
+}
+
+function resume() {
+  if (!state) {
+    openView('home');
+    return;
+  }
+  if (state.finished) {
+    openView('results');
+    drawResults();
+    return;
+  }
+  openView('exam');
+  if (state.deadline <= Date.now()) finish('time');
+  else {
+    drawQuestion(false);
+    updateClock();
+  }
+}
+
+byId('start').addEventListener('click', start);
+byId('submit').addEventListener('click', askSubmit);
+byId('item').addEventListener('change', event => {
+  if (event.target.name === 'option' && active()) {
+    state.answers[state.current] = event.target.value;
+    rememberAnswers();
+  }
+});
+byId('item').addEventListener('click', event => {
+  if (!active()) return;
+  const action = event.target.closest('button')?.id;
+  if (action === 'previous') goto(state.current - 1);
+  if (action === 'next') {
+    if (state.current === questions.length - 1) askSubmit();
+    else goto(state.current + 1);
+  }
+  if (action === 'flag') {
+    state.flags[state.current] = !state.flags[state.current];
+    rememberAnswers();
+  }
+  if (action === 'clear') {
+    state.answers[state.current] = null;
+    const input = byId('item').querySelector('input:checked');
+    if (input) input.checked = false;
+    rememberAnswers();
+  }
+});
+index.addEventListener('click', event => {
+  const btn = event.target.closest('[data-jump]');
+  if (btn) goto(Number(btn.dataset.jump));
+});
+document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => showMobile(btn.dataset.view)));
+byId('nav-toggle').addEventListener('click', () => {
+  const open = byId('navigator').classList.toggle('is-open');
+  byId('nav-toggle').setAttribute('aria-expanded', String(open));
+});
+byId('results').addEventListener('change', event => {
+  if (event.target.id === 'filter') {
+    filter = event.target.value;
+    drawReview();
+  }
+});
+byId('results').addEventListener('click', event => {
+  if (event.target.id === 'restart') ask('¿Iniciar un nuevo intento?',
+    'Esto borrará las respuestas y marcas de este intento de tu navegador.',
+    'Borrar y volver al inicio', () => {
+      state = null;
+      activeReading = null;
+      persist();
+      openView('home');
+      window.scrollTo(0,0);
+      byId('start').focus();
+    });
+});
+dialog.addEventListener('close', () => {
+  const action = confirmAction;
+  confirmAction = null;
+  if (dialog.returnValue === 'ok' && action) action();
+});
+document.addEventListener('visibilitychange', updateClock);
+window.addEventListener('pageshow', updateClock);
+setInterval(updateClock, 250);
+reflectStorage();
+resume();
+</script>
+</body>
+</html>

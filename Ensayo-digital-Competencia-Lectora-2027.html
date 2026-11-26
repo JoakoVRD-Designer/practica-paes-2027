@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Ensayo PAES · Competencia Lectora</title>
+<style>
+:root{
+  --ink:#142c32;--muted:#4f646a;--brand:#14584d;--brand-deep:#104539;
+  --paper:#fff;--ground:#eef4f1;--line:#c8d7d2;--mint:#e2efe7;
+  --amber:#814706;--amber-bg:#fff0cf;--wrong:#8c3230;--wrong-bg:#f9e8e3;
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--ground);
+  font-synthesis:none
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #1d76b5;outline-offset:3px}
+a{color:var(--brand-deep);text-underline-offset:3px}
+[hidden]{display:none!important}
+.topbar{min-height:62px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 max(24px,calc((100vw - 1290px)/2));position:sticky;top:0;z-index:5}
+.identity{display:flex;align-items:center;gap:11px;white-space:nowrap;font-weight:760;letter-spacing:-.012em}
+.identity span{display:grid;place-items:center;width:31px;height:31px;border-radius:8px;background:var(--brand-deep);color:white;font-family:Georgia,serif;font-size:17px}
+.topbar small{font-size:.81rem;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:14px}
+.clock{font-variant-numeric:tabular-nums;letter-spacing:.025em;font-size:1.15rem;font-weight:750;padding:7px 11px;background:var(--mint);border-radius:6px;white-space:nowrap}
+.clock.urgent{background:var(--amber-bg);color:var(--amber)}
+.primary,.plain,.switch,.flag,.question-index button{border-radius:7px;color:var(--ink);font-weight:680;min-height:42px;border:1px solid var(--line);background:var(--paper);padding:9px 14px}
+.primary{background:var(--brand-deep);color:#fff;border-color:var(--brand-deep)}
+.primary:hover{background:var(--brand)}
+.plain:hover,.switch:hover,.flag:hover,.question-index button:hover{background:var(--mint)}
+.container{max-width:1290px;margin:0 auto;padding:30px 24px}
+.hero{border-radius:15px;overflow:hidden;background:var(--paper);display:grid;grid-template-columns:minmax(0,1.13fr) minmax(330px,.87fr);min-height:488px;border:1px solid var(--line)}
+.hero-main{background:var(--brand-deep);color:#f3f9f5;display:flex;flex-direction:column;justify-content:center;padding:clamp(36px,5vw,82px)}
+.hero-main .identity-note{color:#bfe0ce;font-size:.92rem;margin:0 0 16px;font-weight:650}
+.hero h1{font:clamp(2.75rem,5.5vw,5.25rem)/.98 Georgia,serif;letter-spacing:-.053em;margin:0}
+.hero-main p{max-width:33ch;font-size:1.04rem;line-height:1.55;margin:24px 0 0;color:#dfefe5}
+.hero-side{display:flex;justify-content:center;flex-direction:column;padding:clamp(28px,4vw,64px)}
+.hero-side h2{font-size:1.23rem;margin:0 0 16px}
+.factline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-block:1px solid var(--line);padding:16px 0;margin:0 0 21px}
+.factline div{display:grid;gap:5px}
+.factline dt{grid-row:2;color:var(--muted);font-size:.84rem}
+.factline dd{grid-row:1;font-weight:760;font-size:1.16rem;margin:0}
+.hero-side ul{margin:0 0 23px;padding-left:1.15rem;line-height:1.5;color:var(--muted);display:grid;gap:10px;font-size:.95rem}
+.hero-side .primary{width:100%;font-size:1rem}
+.hero-side .plain{margin-top:9px}
+.foot{margin:16px 2px;font-size:.87rem;color:var(--muted);display:flex;gap:17px;flex-wrap:wrap}
+.dashboard{display:grid;grid-template-columns:178px minmax(0,1fr);gap:17px}
+.navigator{align-self:start;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:16px 12px}
+.navigator h2{font-size:1rem;margin:0 0 6px}
+.navigator p{color:var(--muted);font-size:.85rem;margin:0 0 11px;line-height:1.35}
+progress{width:100%;display:block;height:8px;accent-color:var(--brand-deep);margin-bottom:12px}
+.question-index{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.question-index button{position:relative;min-height:32px;padding:4px 0;font-size:.79rem;border-radius:4px;font-variant-numeric:tabular-nums}
+.question-index button.answered{color:var(--brand-deep);background:var(--mint);border-color:#abcbbf}
+.question-index button.flagged::after{content:'';width:5px;height:5px;position:absolute;top:4px;right:4px;background:#98630a;border-radius:50%}
+.question-index button[aria-current="true"]{border:2px solid var(--brand-deep);font-weight:850}
+.legend{display:flex;flex-wrap:wrap;gap:7px 10px;margin:12px 0 0;font-size:.75rem;color:var(--muted)}
+.legend span::before{content:'';display:inline-block;width:8px;height:8px;margin-right:5px}
+.legend .marked::before{background:#98630a;border-radius:50%}
+.legend .done::before{background:#b6dccc;border:1px solid #7dafa0;border-radius:2px}
+.reader-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start;gap:14px}
+.pane{height:calc(100dvh - 118px);min-height:410px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:auto;scrollbar-color:#abc0ba transparent}
+.pane .inner{padding:24px clamp(18px,2vw,31px)}
+.reading-head,.question-head{border-bottom:1px solid var(--line);padding:0 0 14px;margin:0 0 18px}
+.reading-head p,.question-head p{margin:0 0 8px;color:var(--muted);font-size:.86rem;font-weight:650}
+.reading-head h2{font:2.05rem/1.08 Georgia,serif;letter-spacing:-.035em;margin:0}
+.passage p{font:1.06rem/1.65 Georgia,serif;margin:0 0 1em}
+.table-scroll{width:100%;overflow-x:auto;margin:15px 0}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{color:var(--brand-deep);background:var(--mint);font-weight:750}
+.passage th,.passage td{min-width:86px}
+.qform{margin:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0 0 16px;font-size:1.15rem;font-weight:760;line-height:1.38;width:100%}
+.option{display:flex;gap:10px;align-items:flex-start;padding:13px 10px;margin:0 0 8px;background:#fff;border:1px solid var(--line);border-radius:7px;font-size:.96rem;line-height:1.42;cursor:pointer}
+.option:hover{border-color:#719f91}
+.option:has(input:checked){border-color:var(--brand);background:var(--mint);box-shadow:inset 3px 0 var(--brand)}
+.option input{flex:none;accent-color:var(--brand-deep);width:17px;height:17px;margin:.1em 0 0}
+.option strong{font-weight:780}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0 0}
+.flag.is-flagged{background:var(--amber-bg);border-color:#d4a966;color:var(--amber)}
+.link-button{background:none;border:0;padding:7px 4px;color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.qnav{display:flex;justify-content:space-between;gap:8px;margin-top:23px;padding-top:15px;border-top:1px solid var(--line)}
+.qnav>button{flex:1}
+.mobile-tabs,.nav-toggle{display:none}
+.status{margin:12px 0 0;color:var(--muted);font-size:.83rem}
+.results{max-width:890px;margin:0 auto}
+.results-summary{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(20px,4vw,42px);margin-bottom:20px}
+.results h1{font:clamp(2.45rem,5.5vw,4rem)/1.02 Georgia,serif;margin:0 0 14px;letter-spacing:-.04em}
+.results h2{font-size:1.3rem;margin:0 0 13px}
+.result-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.92fr);gap:30px}
+.total{font:clamp(3.1rem,7vw,4.3rem)/1 Georgia,serif;color:var(--brand-deep);display:block;margin:0 0 6px}
+.total span{font-size:.55em;color:var(--muted)}
+.result-top p{margin:8px 0;font-size:.95rem;line-height:1.45;color:var(--muted)}
+.skill-line{display:grid;grid-template-columns:1fr auto;gap:5px;margin:12px 0;color:var(--ink);font-size:.95rem}
+.skill-line progress{grid-column:1 / -1;margin:0}
+.review-tools{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:24px 0 16px}
+.review-tools label{color:var(--muted);font-size:.92rem}
+.review-tools select{font:inherit;background:white;border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--ink);margin-left:5px}
+.review-group{border-top:1px solid var(--line);padding:16px 0}
+.review-group h3{font:1.45rem/1.2 Georgia,serif;margin:0 0 10px}
+details{color:var(--ink)}
+summary{color:var(--brand-deep);cursor:pointer;font-weight:670;padding:5px 0}
+.review-item{background:white;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:7px;padding:16px 17px;margin:10px 0}
+.review-item.good{border-left-color:var(--brand)}
+.review-item.bad{border-left-color:var(--wrong)}
+.review-item h4{font-size:1rem;margin:0 0 10px}
+.review-item p{font-size:.91rem;line-height:1.45;margin:5px 0}
+.review-item .result-detail{color:var(--muted);font-size:.84rem}
+dialog{width:min(90vw,480px);border:1px solid var(--line);border-radius:12px;padding:23px;color:var(--ink)}
+dialog::backdrop{background:rgba(13,39,38,.55)}
+dialog h2{font:1.8rem/1.12 Georgia,serif;margin:0 0 12px}
+dialog p{line-height:1.5;color:var(--muted)}
+.dialog-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:1080px){
+  .dashboard{grid-template-columns:minmax(0,1fr)}
+  .navigator{display:none}
+  .navigator.is-open{display:block}
+  .nav-toggle{display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .question-index{grid-template-columns:repeat(auto-fill,minmax(37px,1fr))}
+  .pane{height:calc(100dvh - 171px)}
+}
+@media(max-width:700px){
+  .topbar{padding:0 12px;gap:7px;min-height:57px}
+  .identity{font-size:.87rem;gap:6px}
+  .identity span{width:25px;height:25px;font-size:15px}
+  .topbar small{display:none}
+  .tools{gap:7px}
+  .tools .primary{padding:6px 9px;font-size:.82rem;min-height:35px}
+  .clock{font-size:.96rem;padding:5px 7px}
+  .container{padding:15px 12px 30px}
+  .hero{grid-template-columns:1fr;min-height:auto}
+  .hero-main{padding:34px 24px}
+  .hero h1{font-size:clamp(2.18rem,8.8vw,4.1rem)}
+  .hero-main p{margin-top:16px}
+  .hero-side{padding:24px 19px}
+  .reader-layout,.result-top{grid-template-columns:1fr}
+  .result-top{gap:12px}
+  .mobile-tabs{display:flex;gap:7px;padding:0 0 10px;position:sticky;top:56px;z-index:4;background:var(--ground)}
+  .mobile-tabs button{flex:1}
+  .mobile-tabs [aria-pressed="true"]{background:var(--brand-deep);color:white;border-color:var(--brand-deep)}
+  .reader-layout[data-mobile-view="reading"] .questions-pane,
+  .reader-layout[data-mobile-view="questions"] .reading-pane{display:none}
+  .pane{height:auto;min-height:420px}
+  .pane .inner{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="identity"><span aria-hidden="true">P</span>Ensayo PAES</div>
+  <small id="header-caption">Admisión 2027</small>
+  <div class="tools" id="tools" hidden>
+    <span id="clock" class="clock" aria-label="Tiempo restante">2:30:00</span>
+    <button class="primary" id="submit" type="button">Entregar</button>
+  </div>
+</header>
+<main class="container" id="main">
+  <section id="home">
+    <div class="hero">
+      <div class="hero-main">
+        <p class="identity-note">PAES Regular · Admisión 2027</p>
+        <h1>Competencia<br>Lectora</h1>
+        <p>Practica con el cuadernillo original del ensayo y revisa tus aciertos en Localizar, Interpretar y Evaluar.</p>
+      </div>
+      <div class="hero-side">
+        <h2>Antes de comenzar</h2>
+        <dl class="factline">
+          <div><dt>Lecturas</dt><dd>7</dd></div>
+          <div><dt>Preguntas</dt><dd>65</dd></div>
+          <div><dt>Minutos</dt><dd>150</dd></div>
+        </dl>
+        <ul>
+          <li>Marca una alternativa por pregunta. Puedes volver y cambiarla antes de entregar.</li>
+          <li>El tiempo sigue corriendo si cierras la página. Usa este mismo archivo y navegador para continuar.</li>
+        </ul>
+        <button class="primary" type="button" id="start">Comenzar ensayo</button>
+        <p class="status" id="home-note">Tus respuestas se guardan en este navegador.</p>
+      </div>
+    </div>
+    <div class="foot">
+      <a href="index.html">Volver al inicio de estudio</a>
+      <a href="Ensayo-PAES-Competencia-Lectora-2027.pdf">Cuadernillo PDF</a>
+      <a href="Analisis-temarios-PAES-Admision-2027.pdf">Guía de temarios PDF</a>
+    </div>
+  </section>
+  <section id="exam" hidden aria-label="Ensayo en curso">
+    <button type="button" id="nav-toggle" class="plain nav-toggle" aria-expanded="false" aria-controls="navigator">Ir a una pregunta</button>
+    <div class="dashboard">
+      <aside class="navigator" id="navigator" aria-label="Navegación del ensayo">
+        <h2>Preguntas</h2>
+        <p id="count" aria-live="polite"></p>
+        <progress id="progress" max="65" aria-label="Preguntas respondidas" value="0"></progress>
+        <nav class="question-index" id="index" aria-label="Ir a la pregunta"></nav>
+        <div class="legend"><span class="done">Respondida</span><span class="marked">Por revisar</span></div>
+        <p class="status" id="save-note"></p>
+      </aside>
+      <div>
+        <div class="mobile-tabs" aria-label="Vista del ensayo">
+          <button type="button" class="switch" data-view="reading" aria-pressed="true">Texto</button>
+          <button type="button" class="switch" data-view="questions" aria-pressed="false">Pregunta</button>
+        </div>
+        <div class="reader-layout" id="reader" data-mobile-view="reading">
+          <article class="pane reading-pane" id="reading-pane" aria-label="Texto de lectura" tabindex="0">
+            <div class="inner" id="reading"></div>
+          </article>
+          <section class="pane questions-pane" id="questions-pane" aria-label="Pregunta actual">
+            <div class="inner" id="item"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="results" class="results" hidden aria-label="Resultados"></section>
+</main>
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-copy"></p>
+  <form method="dialog" class="dialog-actions">
+    <button class="plain" value="cancel">Cancelar</button>
+    <button class="primary" value="ok" id="confirm-action"></button>
+  </form>
+</dialog>
+<script id="content" type="application/json">{"readings":[{"n":1,"title":"La marca de la puerta","genre":"Relato","p":["El día en que nos entregaron las llaves de la antigua sede, mi tía puso la puerta sobre dos caballetes. La madera tenía un brillo gris en los bordes, como el de las cucharas que se dejan demasiado tiempo en el agua. En la cara que daba a la calle había una sucesión de rayas, casi todas a menos de un metro del suelo. Al lado de las más oscuras alguien había escrito un número.","Yo tenía listo el tarro de pintura. Habíamos prometido inaugurar allí la biblioteca del barrio antes de que empezaran las vacaciones y faltaban las repisas, el letrero y las cortinas. La puerta, al menos, podía estar terminada esa tarde. Pasé un trapo por la cerradura y le dije a mi tía que las rayas iban a transparentarse incluso con dos manos.","—Empieza por el lado de adentro —me encargó. Luego se agachó a recoger el polvo que había dejado la lija. Usó un pedazo de diario doblado, como si de verdad le importara no perderlo.","Antes del almuerzo llegó don Luis con una bolsa de tornillos. Al enterarse de que yo había pensado borrar las rayas, se quitó el gorro y lo dejó sobre el tarro cerrado. Tiró de una hebra suelta de la manga. Después señaló la marca más baja con el dedo índice.","—Esa la hizo tu abuela. La del año en que me prestó sus botas.","Me pareció extraño que alguien le prestara botas a un adulto por una diferencia de estatura de veinte centímetros. Supuse que no había entendido el recuerdo y le pregunté por los niños que se habían medido en la puerta. Él miró hacia el canal, al final de la calle. Era la primera vez en toda la mañana que alguien miraba hacia allá.","Entonces me contó cómo, en el invierno del 82, el agua había llegado hasta el peldaño superior y había seguido subiendo durante la cena. Al día siguiente, mi abuela trazó una raya donde terminaba el barro. En las crecidas posteriores hizo lo mismo. La última raya no tenía fecha. Según don Luis, esa vez había sido él quien tomó el lápiz. Mi abuela ya no vivía en la cuadra y los demás estaban ocupados sacando colchones.","No me pidió que dejara la puerta como estaba. Al contrario, dijo que sería bueno pintarla por el lado de la calle antes de que entrara otro invierno. Pero cuando se fue, el gorro quedó todavía sobre el tarro. Lo vi recién al levantarme para ir a buscar una brocha más ancha.","Al día siguiente volví a la casa de don Luis a preguntarle si había encontrado el gorro. Se rio y lo levantó al otro lado de la reja. Yo lo había dejado allí de regreso, colgado en el fierro que siempre usaba para dejar los recados. Le mostré una tabla pequeña. Habíamos reproducido las rayas a la misma altura de antes y escrito, al lado de cada fecha, lo que pudimos averiguar.","La puerta quedó verde. La tabla quedó adentro, junto al estante de las devoluciones. El día de la apertura, una niña leyó los años, buscó el suyo y se acercó a la tabla de espaldas. Levantó el mentón, estirándose para alcanzar la marca más alta. No la corregí de inmediato. Primero le pregunté por dónde creía que había entrado el agua."]},{"n":2,"title":"Escuchar una ciudad de noche","genre":"Artículo de divulgación","p":["Al caer la noche, dos parques del mismo barrio pueden parecer igualmente silenciosos. Un micrófono que registra ultrasonidos ofrece una impresión distinta: en una noche puede detectar centenares de secuencias de pulsos en un recorrido y apenas unas decenas en otro. Es tentador traducir la diferencia del siguiente modo: «Aquí viven más murciélagos». La traducción, sin embargo, cambia de unidad en mitad de la frase. El aparato cuenta señales reconocibles, no individuos.","Muchos murciélagos insectívoros se orientan al emitir sonidos y recibir su eco. Si un ejemplar persigue insectos cerca de un micrófono, puede atravesar varias veces su área de detección. Cuatro registros podrían pertenecer a cuatro animales distintos o a uno que pasó cuatro veces. Además, una señal se debilita con la distancia y puede quedar enmascarada por otros sonidos. Si se comparan recorridos con distinta visibilidad acústica, el registro dice tanto sobre el modo de observar como sobre la actividad que se pretendía medir.","En un proyecto barrial, un equipo instaló grabadoras durante doce noches en dos senderos del mismo parque. Los aparatos eran del mismo modelo y se intercambiaban de lugar a mitad de cada semana. Uno de los senderos seguía una hilera de árboles con copas superpuestas. El otro cruzaba un claro iluminado por postes. El equipo elegía pares de noches sin lluvia ni viento fuerte y grababa el mismo tramo horario. Esta rutina no garantizaba que los recorridos fueran equivalentes, pero evitaba atribuir al sendero lo que podía deberse a un equipo menos sensible o a un cambio brusco de tiempo.","En el sendero arbolado hubo registros en diez de las doce noches. En el claro, en cinco. Al revisar las grabaciones, el equipo notó que buena parte de los registros del claro se agrupaba en dos noches. Si se sumaban todos los pulsos y se presentaba un solo total por sitio, esas dos noches pesaban tanto que la diferencia parecía menor. Si se observaba en cuántas noches había actividad, el sendero arbolado mostraba una regularidad que se perdía en el total. Los dos resúmenes eran legítimos. Contestaban preguntas distintas.","La luz podía influir de modos opuestos. Algunas luminarias concentran insectos que sirven de alimento. Algunas especies de murciélagos pueden evitar áreas expuestas o muy iluminadas. A esto se añadía un detalle del proyecto: los senderos tenían vegetación diferente. Aunque los registros prefirieran, en apariencia, un lugar, el diseño no permitía separar qué parte de la diferencia dependía de las copas y cuál de la luz. Para hacerlo, habría servido observar el mismo sendero en periodos alternados de iluminación, bajo condiciones comparables.","Un vecino preguntó si la diferencia justificaba apagar permanentemente los postes. El equipo propuso otra cosa: ensayar una reducción temporal de luz, acordar horarios con las personas que usan los senderos y registrar tanto la actividad acústica como el uso del parque. Una buena medición no decide por sí sola cómo se usa un lugar. Sí puede indicar qué cambios vale la pena probar y qué información falta para juzgarlos.","El resultado más útil del proyecto fue una frase que cabía en el letrero del parque: «En estas noches hubo actividad más regular junto a los árboles». Resultaba menos espectacular que anunciar un «refugio de murciélagos». También era más fácil de verificar. Una medición es más informativa cuando se entiende exactamente qué puede decir."]},{"n":3,"title":"Biblioteca de objetos — condiciones del préstamo","genre":"Instructivo con tabla","p":["La Biblioteca de Objetos de la Casa del Barrio presta artículos de uso ocasional. La inscripción es gratuita y puede hacerse desde los 15 años. Para activarla se solicita un documento de identificación y un comprobante de domicilio de la comuna. Las personas menores de 18 años deben inscribirse junto a una persona adulta responsable, cuya presencia se exige solo durante ese trámite.","Cada persona inscrita puede tener dos objetos en préstamo al mismo tiempo. Solo uno de ellos puede estar en la categoría Herramientas. Las reservas no cuentan como préstamos hasta el retiro, pero no podrás retirar un objeto si con ello superas alguno de los límites. No se permite transferir una reserva a otra persona. Si una reserva vence, el objeto se ofrece primero a quien siga en la lista de espera.",{"headers":["Categoría","Plazo desde el retiro","¿Se puede renovar?","Condición de retiro"],"rows":[["Herramientas","3 días corridos","No","Prueba de funcionamiento con el personal."],["Equipamiento de camping","7 días corridos","Una vez, por 3 días","Revisión de las piezas con el personal."],["Juegos y material didáctico","7 días corridos","Una vez, por 7 días","Revisión del inventario de piezas."]]},"Tras el aviso de disponibilidad, debes retirar la reserva durante los dos días hábiles siguientes. Para las categorías que admiten renovación, puedes solicitarla antes del vencimiento del préstamo. La renovación queda aprobada únicamente si al momento de tramitarla no existe lista de espera. Una solicitud de renovación no modifica la fecha de devolución hasta que recibas la confirmación.","Los plazos de la tabla se cuentan en días corridos y el día de retiro se considera día cero. Si la fecha de devolución cae un día en que la biblioteca está cerrada, se traslada al siguiente día de atención. La biblioteca abre de martes a sábado. La devolución se realiza en el mesón y el préstamo queda cerrado cuando el personal revisa el objeto. Los objetos no deben dejarse en el acceso al edificio.","Cuando se detecta una pieza faltante al devolver, el personal revisa primero el registro de retiro. Si allí consta que la pieza ya faltaba, se cierra el préstamo. En los demás casos la persona usuaria puede devolver la pieza en un plazo de dos días hábiles. Mientras el préstamo esté abierto no puede sacar otros objetos, aunque el resto del equipo ya esté en la biblioteca.","La biblioteca envía recordatorios como apoyo. Cada persona debe conocer sus fechas de retiro y devolución, incluso si el correo de recordatorio llega tarde. El atraso en devolver un objeto suspende los nuevos préstamos hasta que se complete la devolución."]},{"n":4,"title":"Lo que una banca permite","genre":"Columna argumentativa","p":["En el proyecto de remodelación de una calle comercial, el plano indicaba con cuidado dónde iban los árboles, cuánto mediría la ciclovía y cuántos metros de vereda se liberarían. Las bancas eran rectángulos idénticos repartidos a intervalos regulares. En la reunión de presentación pregunté por qué todas miraban hacia la calzada. Un técnico respondió que así se dejaba libre el centro de la vereda. Era una respuesta razonable, tan razonable que por un momento olvidé mi pregunta. Yo no quería saber solamente cuánto espacio ocupaba una banca. Quería saber qué clase de detención hacía posible.","Una banca orientada a la calle puede servir a quien espera un bus. La misma orientación resulta incómoda si dos personas desean conversar y el tráfico les obliga a alzar la voz. Una banca sin sombra presta un servicio a las nueve de la mañana que quizás no pueda prestar a las tres de la tarde. Tampoco equivale un asiento aislado a una secuencia de descansos: para alguien que necesita sentarse cada pocas cuadras, los tramos entre bancas importan tanto como las bancas mismas. Contarlas da una idea del equipamiento disponible. Todavía queda por saber qué recorrido puede realizar una persona gracias a ellas.","Una vecina propuso conservar dos asientos frente al mercado. En el informe técnico, ambos figuraban como «en desuso»: en tres visitas de observación nadie estaba sentado. La vecina entregaba pan en el barrio y pasaba por allí a diario. Explicó que los asientos se llenaban después de que cerraba el mercado, cuando salían sus trabajadores, y durante una hora de la mañana en que se instalaba un vendedor de verduras. Las tres visitas del informe habían ocurrido a mediodía. Ninguno de los dos aportes era necesariamente falso. El problema surgía al usar el registro de un horario para describir todo el día.","Podríamos resolver la disputa diciendo que la vecina conoce mejor la calle que el técnico. Pero eso invertiría la jerarquía, sin revisar la manera en que se produjo la información. Su recorrido también tiene horarios. Puede pasar por alto a quienes se sientan antes de que ella salga a trabajar. La solución más útil sería anotar cuándo se usa cada asiento, por cuánto tiempo y para qué, y contrastar esas observaciones con los relatos de personas que recorren la calle de formas diferentes. Una experiencia singular puede abrir una pregunta que el informe no contempló. Para responderla, hace falta mirar más de una vez y desde más de un lugar.","Entre comerciantes surgió otra objeción: si uno pone asientos donde la gente se detiene, los grupos pueden dificultar el paso. Algunos defendieron dejar la calle «despejada». La queja merece atención. Una conversación puede ocupar el mismo lugar por el que alguien necesita avanzar en silla de ruedas. Sin embargo, el plano original ya suponía que todos los movimientos se resolverían favoreciendo la circulación recta. Diseñar zonas de descanso fuera del flujo principal, con lugar para que una silla quede al lado, permitiría observar la convivencia de usos antes de concluir que detenerse siempre estorba.","Durante un mes se probaron dos orientaciones con muebles que podían moverse. Cerca de la parada, las bancas mantuvieron la vista hacia los buses. Frente al mercado, dos se colocaron en ángulo y a cierta distancia del paso principal. El equipo observó que allí se formaban conversaciones sin que se ocuparan ambos bordes de la vereda. También registró que, al final de la tarde, el nuevo lugar quedaba al sol y perdía parte de su uso. El ensayo no entregó una disposición que sirviera para cualquier calle. Entregó razones para conservar algunas decisiones y revisar otras.","Al final de la reunión siguiente alguien preguntó si repetiríamos el experimento en todas las calles de la comuna. Pensé en el informe de mediodía y en el reparto de pan. Dije que no repetiría las distancias ni las orientaciones, pero sí la pregunta. ¿Qué conexiones entre lugares, horarios y personas permite este asiento? Si el objetivo es hacer posible un recorrido, un plano debería mostrar algo más que los sitios donde cabe una banca."]},{"n":5,"title":"Las esquinas que faltaban","genre":"Crónica","p":["Cuando el galpón de una antigua curtiembre abrió como centro cultural, la dirección que se imprimió en los folletos fue Pasaje Ocho. Durante las primeras semanas llegaron cartas con otras direcciones: El Callejón, La Vuelta, detrás de los Álamos. Todas terminaron en el mismo mesón. El cartero, que llevaba décadas trabajando allí, dejaba las cartas juntas y aclaraba que la oficina podía ponerles el nombre que quisiera; él sabía perfectamente a qué puerta tenía que llegar.","Para una exposición del centro, Inés propuso registrar los nombres antiguos en un plano. Al principio pidió a los vecinos que escribieran una dirección en un papel y la señalaran con un punto. Una mujer ubicada frente al plano corrigió a su hermano. Él había puesto La Vuelta donde antes estaba la curtiembre. Para ella, La Vuelta empezaba en el puente y llegaba hasta la venta de carbón. La discusión duró más de lo que Inés había reservado para todo el ejercicio. Cuando se disponía a elegir un solo punto, los hermanos recordaron que su padre llamaba La Vuelta a todo el camino de regreso de su turno.","En el archivo de la comuna, un plano de pavimentación mostraba el trazado del pasaje bajo el nombre de Prolongación Norte. Inés creyó haber encontrado una primera respuesta. La archivera le señaló una nota al pie que se repetía en otras páginas: algunos nombres eran provisorios y servían para distinguir los tramos durante la obra. El plano permitía saber por dónde iba a pasar la pavimentación. Para establecer qué nombres se usaban en las casas, le dijo, tendría que mirar otros papeles.","Inés volvió al centro con una caja de copias. Una citación del comité de aguas ubicaba una reunión atravesando el Callejón. En una libreta de reparto, esa palabra nombraba solo las viviendas cercanas al canal. Un cuaderno escolar dibujaba los Álamos junto a una cancha que no aparecía en el plano. No servía de mucho acumular documentos como si cada uno agregara un pedazo faltante a una fotografía. Un dibujo escolar y un plano administrativo podían atravesar la misma manzana y, aun así, estar interesados en cosas muy distintas.","Con el equipo cambiaron el método. Quien recordaba un trayecto podía dibujar una línea. Quien recordaba una esquina anotaba la ocasión en que solía pasar por allí. Los carteles no se colocaron delante de las calles porque debían competir con la señalización de emergencia. En la exposición, en cambio, el nombre oficial quedó visible en gris. En hojas que se podían levantar aparecían los otros nombres y la fuente que los había mencionado. Un sector del plano quedó deliberadamente sin lámina, aunque había espacio. Era un tramo sobre el que el equipo solo tenía un nombre escrito, sin poder ubicarlo.","Una semana después llegó una mujer que trabajaba en un taller cercano. Dijo que, al ver la exposición, se había dado cuenta de que conocía el lugar sin conocer el barrio. Inés le ofreció la libreta destinada a correcciones. La mujer escribió el nombre que ella usaba para el nuevo centro, «donde arreglan bicicletas», y se fue sin mirar si alguien estaba de acuerdo.","El cartero volvió el último día. Se paró un rato frente al plano, se abrochó la chaqueta y preguntó si podía dejar una carta para el centro. Era la única que esa semana venía dirigida al Pasaje Ocho. «Para hablar del barrio», dijo, «su cartel está muy bien. Para enviarles una carta, ya aprendimos a ponernos de acuerdo»."]},{"n":6,"title":"Turno de cierre","genre":"Relato","p":["Quedaban seis minutos para que bajaran la corriente. Mateo lo sabía por el reloj de la sala, aunque desde hacía un rato prefería calcular el tiempo por el motor del colectivo. Era el último que subía al cerro después de las ocho. Lo veía detenido detrás del vidrio y se había prometido que, cuando encendiera las luces delanteras, él ya estaría en la calle. La radio volvería a funcionar mañana, al otro lado de la plaza. Esa noche solamente quedaba guardar los cables y despedir el programa.","—Deja el cable largo —dijo Elena—. El corto no llega hasta la caja.","Mateo midió la distancia con la vista. Si corría un poco la mesa, el cable corto alcanzaría y el largo podría irse en el primer viaje, junto con los micrófonos. Al acercarse, Elena le señaló la rajadura que recorría la madera por debajo y le pidió que no tirara de esa esquina. Él había creído que la mesa se quedaba. Ella le confirmó que así era y volvió a leer una hoja al lado del micrófono. Mateo esperó una explicación. Como no llegó, dijo que le quedaba un minuto para los agradecimientos.","—Cincuenta y dos segundos —corrigió Elena.","—Con la música encima, un minuto.","Golpearon dos veces y entró Nora con una bolsa de pan. Su madre la había mandado por las tazas que había prestado a la radio antes de que ella aprendiera a leer. También había encargado que no se las cobraran como nuevas. Una tenía un borde saltado desde antes. Elena vació ambas en el lavaplatos y le entregó primero la que tenía el borde saltado.","Mateo conectó el cable corto. Cuando empujó la mesa con la rodilla, la madera cedió un poco. Elena la sostuvo. A él a veces se le olvidaba dónde estaba la pata mala y dijo eso mismo, esperando que la frase sirviera de disculpa.","—Pasa lo mismo con la calle de arriba —dijo Elena—. La gente de aquí levanta el pie antes de llegar al hoyo.","Nora guardó las tazas. Se oyó al otro lado del vidrio que el colectivo ponía en marcha el motor. Mateo se abrochó la chaqueta. Nora preguntó si iban a despedirse de la gente. «Es una mudanza», dijo él. Elena recogió la hoja y se sentó frente al micrófono. «Sí. Vamos a despedirnos», dijo, aunque a Mateo le pareció que con ese «sí» no le contestaba a él.","Elena levantó la mano. Mateo puso en marcha la música. Pasaron varios compases antes de que ella hablara. Miraba la mesa. «Si están escuchando desde la calle de arriba, acuérdense del hoyo». Mateo buscó esa frase en la hoja que ella todavía sostenía y no alcanzó a encontrarla. Elena dio vuelta el papel. «Mañana vamos a transmitir desde el otro lado de la plaza. Si en alguna casa se escucha más bajo que de costumbre, llámenos. El número es el de siempre».","Al terminar, Mateo cortó la música. Nora, que ya había dado un paso hacia la salida, dejó la bolsa sobre una caja y sostuvo la mesa por la esquina que Elena había señalado. Faltaba un minuto para que bajaran la corriente. Mateo preguntó si lo ayudaban a soltar el cable. Elena respondió: «Primero la mesa». Esta vez él se agachó a buscar la pata mala. Entre los tres apartaron la mesa de la pared. Cuando apagaron la luz, Mateo oyó que el colectivo se alejaba y se quedó un poco más, con las manos todavía sobre la madera."]},{"n":7,"title":"El peso de una demora","genre":"Informe comentado","p":["En el sector Los Aromos, dos recorridos pasan por el mismo consultorio. Cuando el operador publicó los resultados de una prueba de seis semanas, el titular del boletín fue «La espera bajó en los dos recorridos». Bajo esa frase aparecía una tabla. Las cifras que respaldaban el anuncio eran correctas. Sin embargo, la comisión que debía decidir si mantenía la nueva programación pidió revisar también las semanas y los horarios que habían quedado escondidos detrás de cada cifra.","Para elaborar la tabla se cronometró el tiempo que transcurría desde que una persona llegaba al paradero hasta que subía al primer bus con espacio. La medición se hizo en el mismo paradero, de lunes a viernes, en dos franjas horarias. Se informó la mediana de espera: al ordenar los valores de menor a mayor, es el valor central o el promedio de los dos valores centrales. También se informó la proporción de observaciones que superaron los veinte minutos. Una mediana más baja señala que el centro de la distribución cambió. No basta para saber qué pasó con quienes esperaron más.",{"headers":["Recorrido y horario","Mediana antes","Mediana durante la prueba","Esperas > 20 min antes","Esperas > 20 min durante"],"rows":[["R1 · Mañana","12 min","9 min","12 %","8 %"],["R1 · Tarde","13 min","10 min","16 %","13 %"],["R2 · Mañana","14 min","10 min","11 %","9 %"],["R2 · Tarde","15 min","12 min","18 %","25 %"]]},"La nueva programación no agregó buses al R2. Mantuvo la cantidad de salidas y permitió que los vehículos se despacharan en intervalos más cortos en los momentos de mayor demanda. Según las bitácoras, hubo algunas tardes en que dos buses pasaron por el consultorio casi juntos. Después hubo intervalos más largos de lo previsto. Así, una persona que llegaba justo antes del primer bus salía ganando tiempo. Otra, de llegada inmediatamente posterior, podía pasar más de veinte minutos en el paradero. Las bitácoras son compatibles con esa explicación, aunque el informe no asocia cada espera larga a un caso específico de buses agrupados.","Una representante del consultorio señaló que las demoras largas tenían un costo especial para quienes viajaban a su casa tras una atención. Si el bus llegaba junto al anterior, era difícil aprovechar la mejora sin saber de antemano a qué hora terminaría una consulta. El operador respondió que una regularidad perfecta tampoco era posible: en el tramo final, parte del tráfico se volvía imprevisible. Ambos coincidieron en que una espera de diez minutos conocida de antemano se vive de forma distinta a una espera de diez minutos que, según el día, puede triplicarse. Divergían en qué hacer con esa incertidumbre.","En vez de decidir con un solo promedio general, la comisión exigió dos cosas para aceptar el cambio de forma permanente: que la espera típica se redujera y que la proporción de esperas largas no aumentara en ninguna franja. También pidió distinguir en el próximo informe entre una demora que surge antes de que el bus salga y otra que se acumula durante el trayecto. Identificar el punto en que aparece una demora cambia el tipo de ajuste que vale la pena ensayar.","El boletín fue corregido después de publicarse. El titular mantuvo la palabra «bajó». En el subtítulo se añadió qué bajó y en cuál franja aumentaron las esperas largas. Era una diferencia de pocas palabras, pero alteraba la decisión que un lector podía tomar al terminar de leer."]}],"questions":[{"n":1,"reading":1,"skill":"L","stem":"¿Qué había acordado el grupo hacer antes de que empezaran las vacaciones?","options":["Abrir una biblioteca en la antigua sede.","Instalar un letrero que explicara las crecidas.","Guardar los muebles de la sede en otro edificio.","Terminar de reparar las casas de la cuadra."],"key":"A","correct":"Abrir una biblioteca en la antigua sede.","explanation":"En el segundo párrafo, la narradora recuerda el compromiso de inaugurar la biblioteca antes de las vacaciones.","pilot":false},{"n":2,"reading":1,"skill":"I","stem":"¿Qué creía inicialmente la narradora acerca de las rayas de la puerta?","options":["Que registraban los trabajos realizados en la sede.","Que señalaban partes de la puerta que había que reparar.","Que indicaban el nivel del agua en distintas crecidas.","Que registraban el crecimiento de algunos niños."],"key":"D","correct":"Que registraban el crecimiento de algunos niños.","explanation":"Su pregunta sobre los niños que se habrían medido allí revela la explicación que atribuye a las alturas anotadas.","pilot":false},{"n":3,"reading":1,"skill":"I","stem":"¿Qué función cumple que don Luis mire hacia el canal antes de contar el recuerdo?","options":["Orienta hacia el origen de las marcas sin explicarlo todavía.","Da a entender que ignora qué significaba la última raya.","Sustituye con un gesto la descripción de una crecida actual.","Anuncia que los vecinos pretenden reparar el canal ese día."],"key":"A","correct":"Orienta hacia el origen de las marcas sin explicarlo todavía.","explanation":"La mirada dirige la atención al agua y prepara la revelación del relato. No hay una crecida presente.","pilot":false},{"n":4,"reading":1,"skill":"L","stem":"Según don Luis, ¿quién trazó la raya que quedó sin fecha?","options":["La abuela de la narradora.","Don Luis.","Una vecina que sacaba colchones.","La tía de la narradora."],"key":"B","correct":"Don Luis.","explanation":"Don Luis dice que esa última vez él tomó el lápiz porque la abuela ya no vivía en la cuadra.","pilot":false},{"n":5,"reading":1,"skill":"I","stem":"¿Qué expresa la decisión de pintar la puerta y conservar las rayas en una tabla?","options":["Una manera de renovar el lugar y preservar el registro de los vecinos.","Un acuerdo para separar los recuerdos privados de la historia del barrio.","Una preferencia por reproducir la apariencia original de la sede.","Una forma de mantener la puerta intacta como pieza de la biblioteca."],"key":"A","correct":"Una manera de renovar el lugar y preservar el registro de los vecinos.","explanation":"El nuevo soporte mantiene las alturas y añade información, mientras la puerta recibe la pintura que necesita.","pilot":false},{"n":6,"reading":1,"skill":"E","stem":"¿Qué efecto produce volver a mostrar, en la escena final, a alguien que interpreta las rayas como marcas de estatura?","options":["Crea un contraste entre lo que entiende la niña y lo que ya sabe el lector.","Presenta a la niña como la única capaz de interpretar la última raya.","Sugiere que la tabla pierde su valor al cambiarse de lugar.","Confirma que la explicación de don Luis había sido puesta en duda."],"key":"A","correct":"Crea un contraste entre lo que entiende la niña y lo que ya sabe el lector.","explanation":"La narradora y la niña llegan al mismo equívoco, pero al final el lector ya conoce su origen. La pregunta sobre el agua abre esa explicación.","pilot":true},{"n":7,"reading":1,"skill":"I","stem":"¿Qué idea articula mejor el relato completo?","options":["Una inauguración puede retrasarse por las diferencias entre generaciones.","La pérdida de documentos impide saber cómo actuó una comunidad ante un desastre.","Un objeto cotidiano puede transmitir la memoria de una comunidad al cambiar de uso.","Una obra comunitaria solo prospera si se mantienen los materiales originales."],"key":"C","correct":"Un objeto cotidiano puede transmitir la memoria de una comunidad al cambiar de uso.","explanation":"La puerta se puede intervenir y sus marcas seguir contando la historia del barrio en la nueva biblioteca.","pilot":false},{"n":8,"reading":2,"skill":"I","stem":"¿A qué alude la afirmación de que la traducción «cambia de unidad en mitad de la frase»?","options":["A que pasa de señales registradas a cantidad de animales.","A que usa un aparato destinado a medir sonidos de otra intensidad.","A que combina el resultado de dos recorridos en un solo total.","A que compara la frecuencia de pulsos sin considerar el horario."],"key":"A","correct":"A que pasa de señales registradas a cantidad de animales.","explanation":"El primer párrafo diferencia la unidad registrada (señales) de la unidad inferida erróneamente (individuos).","pilot":false},{"n":9,"reading":2,"skill":"L","stem":"¿Qué medida adoptó el equipo para reducir el efecto de las diferencias entre grabadoras?","options":["Aumentar las horas de grabación en el sendero iluminado.","Promediar los pulsos de dos noches en cada recorrido.","Ubicar todas las grabadoras a lo largo de la misma hilera.","Cambiar las grabadoras de sendero a mitad de cada semana."],"key":"D","correct":"Cambiar las grabadoras de sendero a mitad de cada semana.","explanation":"El tercer párrafo indica que se intercambiaban de lugar aparatos del mismo modelo.","pilot":false},{"n":10,"reading":2,"skill":"E","stem":"Si un letrero afirmara que cuatro registros prueban que había cuatro murciélagos, ¿qué objeción tendría mayor respaldo en el segundo párrafo?","options":["Una misma fuente puede producir varias observaciones que parecen independientes.","Una fuente observada a gran distancia produce siempre cuatro ecos antes de desaparecer.","La sensibilidad del micrófono aumenta cada vez que un animal pasa por el mismo lugar.","Las grabaciones repetidas dejan de ser comparables si registran días distintos."],"key":"A","correct":"Una misma fuente puede producir varias observaciones que parecen independientes.","explanation":"El ejemplo demuestra que cuatro señales no necesariamente representan cuatro animales: puede haber registros repetidos de uno.","pilot":false},{"n":11,"reading":2,"skill":"I","stem":"¿Qué diferencia entre los dos resúmenes del cuarto párrafo explica que ambos sean legítimos?","options":["Uno permite reconocer la especie y el otro estima la cantidad de insectos.","Uno mide la cantidad de animales y el otro la sensibilidad de las grabadoras.","Uno incluye las noches ventosas y el otro se limita a las noches sin lluvia.","Uno mide el volumen registrado y el otro la regularidad entre noches."],"key":"D","correct":"Uno mide el volumen registrado y el otro la regularidad entre noches.","explanation":"El total agrega los pulsos; el conteo de noches con registros describe la regularidad temporal.","pilot":false},{"n":12,"reading":2,"skill":"I","stem":"¿Cuál es la relación entre el cuarto y el quinto párrafo?","options":["El cuarto describe una hipótesis y el quinto demuestra mediante un ensayo que era correcta.","El cuarto explica los criterios de muestreo y el quinto propone reemplazarlos por entrevistas.","El cuarto descarta el efecto de la luz y el quinto contradice esa conclusión con evidencia nueva.","El cuarto presenta el patrón hallado y el quinto limita la explicación que puede dársele."],"key":"D","correct":"El cuarto presenta el patrón hallado y el quinto limita la explicación que puede dársele.","explanation":"Las noches con actividad muestran un patrón. Las diferencias de vegetación y luz impiden atribuirlo a una sola causa.","pilot":false},{"n":13,"reading":2,"skill":"E","stem":"¿Cuál de los siguientes diseños ayudaría mejor a aislar el efecto de la iluminación según el texto?","options":["Comparar el sendero iluminado con otros sitios que tengan más especies de árboles.","Alternar niveles de luz en el mismo sendero y comparar noches con condiciones semejantes.","Mantener las lámparas como están y usar micrófonos de mayor alcance en el claro.","Aumentar la potencia de las lámparas y el tiempo de grabación durante todas las noches."],"key":"B","correct":"Alternar niveles de luz en el mismo sendero y comparar noches con condiciones semejantes.","explanation":"Cambiar la luz en el mismo sitio permite mantener más constantes la vegetación y otras características del lugar.","pilot":false},{"n":14,"reading":2,"skill":"L","stem":"¿Qué medición adicional incluyó el equipo en su propuesta al vecino?","options":["El uso del parque por las personas.","El número de especies en las plazas vecinas.","La abundancia de insectos en las copas.","La cantidad de postes de cada sendero."],"key":"A","correct":"El uso del parque por las personas.","explanation":"En el penúltimo párrafo se propone registrar la actividad acústica y también el uso del parque.","pilot":false},{"n":15,"reading":2,"skill":"I","stem":"¿Qué aportan las dos explicaciones sobre las luminarias al comienzo del quinto párrafo?","options":["Establecen que los insectos y los murciélagos se comportan igual ante todas las luces.","Explican por qué los micrófonos pierden sensibilidad en los sectores abiertos.","Muestran que una misma condición puede atraer alimento y a la vez desalentar a algunas especies.","Distinguen cuáles especies dejaron más pulsos en las dos noches de mayor actividad."],"key":"C","correct":"Muestran que una misma condición puede atraer alimento y a la vez desalentar a algunas especies.","explanation":"El texto describe mecanismos que podrían producir efectos en sentidos distintos, sin decidir cuál operó en ese parque.","pilot":false},{"n":16,"reading":2,"skill":"E","stem":"¿Qué criterio justifica que el equipo prefiera la frase del letrero a anunciar un «refugio de murciélagos»?","options":["Ajustar el alcance de la afirmación a lo que muestran los registros.","Privilegiar una frase que permita difundir un total de señales más alto.","Evitar que la actividad observada se relacione con los árboles.","Escoger una explicación que descarte la necesidad de nuevas mediciones."],"key":"A","correct":"Ajustar el alcance de la afirmación a lo que muestran los registros.","explanation":"La frase limita la afirmación a las noches y al patrón medido. «Refugio» podría implicar residencia o abundancia, que no se midieron.","pilot":false},{"n":17,"reading":2,"skill":"I","stem":"¿Cuál es la idea central del artículo?","options":["La actividad de los murciélagos puede medirse con más precisión en los senderos arbolados.","El mejor criterio para intervenir un parque es conservar los sitios con mayor número de registros.","Interpretar registros acústicos exige distinguir lo que se observa de las conclusiones que se pueden sostener.","La comparación entre los senderos demuestra que apagar las luces aumenta la actividad nocturna."],"key":"C","correct":"Interpretar registros acústicos exige distinguir lo que se observa de las conclusiones que se pueden sostener.","explanation":"Los ejemplos de conteo, regularidad y control de variables desarrollan los límites de la interpretación. El efecto causal de apagar la luz no se demostró.","pilot":false},{"n":18,"reading":3,"skill":"L","stem":"¿Cuándo debe acompañar una persona adulta a quien se inscribe a los 16 años?","options":["Durante el trámite de inscripción.","Al retirar su primera herramienta.","Cada vez que haga una reserva.","Al devolver un objeto con piezas faltantes."],"key":"A","correct":"Durante el trámite de inscripción.","explanation":"El primer párrafo precisa que la presencia de una persona adulta se exige solo en la inscripción.","pilot":false},{"n":19,"reading":3,"skill":"I","stem":"Una persona tiene una carpa y un taladro en préstamo. Luego recibe un aviso para retirar un juego. ¿Qué debe ocurrir antes de que pueda retirar el juego?","options":["Debe traspasar la reserva a una persona adulta inscrita.","Debe retirar el juego antes de lo que señala el aviso.","Debe cerrar el préstamo de al menos uno de los dos objetos.","Debe devolver la carpa específicamente, ya que no puede devolver primero el taladro."],"key":"C","correct":"Debe cerrar el préstamo de al menos uno de los dos objetos.","explanation":"La carpa y el taladro ya ocupan dos cupos. Cerrar cualquiera deja uno disponible, y el juego no agrega otra herramienta.","pilot":true},{"n":20,"reading":3,"skill":"L","stem":"Según la tabla, ¿cuál de estos préstamos puede renovarse por una semana adicional?","options":["El de cualquier objeto con plazo inicial de siete días.","El de una herramienta.","El de un equipo de camping.","El de un juego didáctico."],"key":"D","correct":"El de un juego didáctico.","explanation":"Solo juegos y material didáctico admiten siete días adicionales. Camping permite una renovación de tres días.","pilot":false},{"n":21,"reading":3,"skill":"I","stem":"Si una carpa se retira el martes y el martes siguiente es un feriado con la biblioteca cerrada, ¿cuándo vence el préstamo inicial?","options":["El sábado inmediatamente anterior al feriado.","El miércoles siguiente al feriado, si la biblioteca abre ese día.","El jueves siguiente al feriado, por la regla de los días hábiles.","El martes feriado, al cumplirse los siete días corridos."],"key":"B","correct":"El miércoles siguiente al feriado, si la biblioteca abre ese día.","explanation":"El martes inicial es día cero. El séptimo día cae en el feriado y se traslada al siguiente día de atención, el miércoles indicado.","pilot":false},{"n":22,"reading":3,"skill":"I","stem":"¿Qué tienen en común la ampliación del préstamo y el cierre de una devolución?","options":["La lista de espera determina si pueden concretarse.","La persona usuaria debe llegar dentro de dos días hábiles para concretarlas.","La gestión se completa solo después de una confirmación o revisión de la biblioteca.","Las dos se completan en cuanto la persona las solicita o deja el objeto."],"key":"C","correct":"La gestión se completa solo después de una confirmación o revisión de la biblioteca.","explanation":"La renovación requiere confirmación; la devolución, revisión en mesón. Iniciar el trámite no lo da por cerrado.","pilot":false},{"n":23,"reading":3,"skill":"E","stem":"¿Qué información es decisiva para resolver si corresponde atribuir a la persona usuaria una pieza faltante?","options":["El registro de las piezas en el momento del retiro.","El recordatorio enviado antes de vencer el plazo.","La cantidad de objetos solicitados durante la inscripción.","La duración original del préstamo que se está cerrando."],"key":"A","correct":"El registro de las piezas en el momento del retiro.","explanation":"El registro inicial permite distinguir una falta previa de una ocurrida después de la entrega.","pilot":false},{"n":24,"reading":3,"skill":"L","stem":"¿Qué hace la biblioteca con un objeto cuya reserva vence?","options":["Lo renueva a quien tenía la reserva original.","Lo retiene hasta el cierre de los demás préstamos.","Lo asigna a una persona adulta responsable.","Lo ofrece primero a la siguiente persona en espera."],"key":"D","correct":"Lo ofrece primero a la siguiente persona en espera.","explanation":"El segundo párrafo señala que el primer ofrecimiento se hace a quien sigue en la lista de espera.","pilot":false},{"n":25,"reading":3,"skill":"E","stem":"¿Cuál de estos enunciados serviría como aviso breve para prevenir atrasos sin tergiversar las condiciones?","options":["Deja los objetos en la entrada si el mesón está cerrado el día del vencimiento.","Calcula tu plazo contando únicamente los días en que la biblioteca abre.","Revisa tu fecha de devolución, aunque no recibas un recordatorio a tiempo.","Si pediste renovar, cuenta el nuevo plazo desde el momento de tu solicitud."],"key":"C","correct":"Revisa tu fecha de devolución, aunque no recibas un recordatorio a tiempo.","explanation":"La persona sigue siendo responsable de su fecha. Los plazos se cuentan en días corridos, la renovación requiere confirmación y la entrada no recibe devoluciones.","pilot":false},{"n":26,"reading":4,"skill":"I","stem":"¿Qué distinción introduce la pregunta de la autora sobre la orientación de las bancas?","options":["La diferencia entre las tareas del equipo técnico y las del equipo que instala los muebles.","La oposición entre quienes esperan locomoción y quienes caminan por la calzada.","La diferencia entre la ubicación física de un asiento y el uso que esa ubicación facilita.","La conveniencia de destinar un ancho fijo de vereda a cada tipo de mobiliario."],"key":"C","correct":"La diferencia entre la ubicación física de un asiento y el uso que esa ubicación facilita.","explanation":"El primer párrafo pasa del espacio ocupado por la banca al tipo de detención que permite.","pilot":false},{"n":27,"reading":4,"skill":"L","stem":"¿Qué justificó que el informe técnico clasificara dos asientos como «en desuso»?","options":["La escasez de peatones al comienzo y al final de la jornada.","La ausencia de personas sentadas durante tres visitas de observación.","La falta de un registro sobre la duración de las conversaciones.","La obstrucción repetida del acceso a los puestos del mercado."],"key":"B","correct":"La ausencia de personas sentadas durante tres visitas de observación.","explanation":"El tercer párrafo dice que en las tres visitas no se vio a nadie sentado.","pilot":false},{"n":28,"reading":4,"skill":"I","stem":"¿Por qué la autora menciona los tramos entre bancas?","options":["Para destacar que el mercado atrae sobre todo a quienes usan transporte público.","Para explicar cómo se calcularon los intervalos regulares del primer plano.","Para mostrar que el acceso depende de cómo se encadenan los descansos.","Para afirmar que los asientos aislados son menos sólidos que los agrupados."],"key":"C","correct":"Para mostrar que el acceso depende de cómo se encadenan los descansos.","explanation":"La persona que necesita descansar en varias ocasiones depende de la separación entre puntos de descanso, no de uno solo.","pilot":false},{"n":29,"reading":4,"skill":"E","stem":"¿En qué aspecto el testimonio de la vecina permite cuestionar el informe con mayor precisión?","options":["En el criterio establecido para distinguir bicicletas de otros vehículos.","En la exactitud de las medidas reportadas para los muebles del mercado.","En la representatividad de las horas elegidas para observar los asientos.","En el registro del tiempo que cada trabajador permanece sentado."],"key":"C","correct":"En la representatividad de las horas elegidas para observar los asientos.","explanation":"La vecina identifica franjas de uso ausentes del informe. No niega lo observado a mediodía.","pilot":false},{"n":30,"reading":4,"skill":"I","stem":"En el cuarto párrafo, ¿qué significa «invertir la jerarquía»?","options":["Observar primero el tramo del mercado y luego el resto de la calle.","Dar prioridad automática al testimonio vecinal en lugar del informe técnico.","Revisar en orden inverso los horarios en que se hicieron las visitas.","Poner en primer lugar la rapidez del tránsito por sobre el descanso."],"key":"B","correct":"Dar prioridad automática al testimonio vecinal en lugar del informe técnico.","explanation":"La frase critica cambiar a qué fuente se cree sin examinar los sesgos que ambas tienen.","pilot":false},{"n":31,"reading":4,"skill":"I","stem":"¿Qué función cumple el cuarto párrafo con respecto a la discrepancia del tercero?","options":["Sostiene que basta preguntar a los trabajadores para resolver el problema.","Presenta un testimonio nuevo que confirma qué grupo usa menos los asientos.","Concluye que la observación técnica es preferible al conocimiento cotidiano.","Transforma la discrepancia en una propuesta para observar y contrastar fuentes."],"key":"D","correct":"Transforma la discrepancia en una propuesta para observar y contrastar fuentes.","explanation":"Tras exponer versiones compatibles pero parciales, propone ampliar horarios y tipos de observadores.","pilot":false},{"n":32,"reading":4,"skill":"E","stem":"¿Qué actitud adopta la autora frente a la objeción de los comerciantes?","options":["La trata como una preocupación ajena a la forma en que se diseñó la calle.","La atribuye a que los comerciantes desconocen las necesidades de sus clientes.","La acepta como razón suficiente para retirar las bancas frente al mercado.","La toma en serio y propone comprobar si el descanso dificulta el paso."],"key":"D","correct":"La toma en serio y propone comprobar si el descanso dificulta el paso.","explanation":"Reconoce el problema de circulación y plantea una disposición que permite probar la coexistencia de usos.","pilot":false},{"n":33,"reading":4,"skill":"L","stem":"Durante el ensayo, ¿qué disposición se adoptó frente al mercado?","options":["Los asientos se orientaron hacia los buses para facilitar su visibilidad.","Dos bancas quedaron en ángulo y apartadas del flujo principal.","Dos bancas se conservaron en su posición para comparar su uso al mediodía.","Los muebles se alinearon junto al borde que daba a los puestos de venta."],"key":"B","correct":"Dos bancas quedaron en ángulo y apartadas del flujo principal.","explanation":"El sexto párrafo describe esa disposición frente al mercado y distingue el caso de la parada.","pilot":true},{"n":34,"reading":4,"skill":"E","stem":"¿Qué observación impide concluir que la nueva disposición funciona bien durante toda la jornada?","options":["Frente al mercado se formaron grupos sin ocupar ambos bordes.","Los asientos del mercado perdían parte de su uso cuando quedaban expuestos al sol.","En la parada se mantuvo la orientación hacia los buses.","Los muebles utilizados eran desplazables y el ensayo duró un mes completo."],"key":"B","correct":"Los asientos del mercado perdían parte de su uso cuando quedaban expuestos al sol.","explanation":"El cambio de luz muestra que una intervención positiva para circular y conversar aún tiene una limitación de horario.","pilot":false},{"n":35,"reading":4,"skill":"I","stem":"¿Qué distingue la propuesta final de la autora de aplicar el mismo diseño en toda la comuna?","options":["Propone usar la disposición del mercado en calles que tengan paradas cercanas.","Propone copiar las distancias del plano inicial y cambiar la orientación de las bancas.","Propone contar solo los asientos que mantienen su uso durante todo el día.","Propone trasladar la pregunta de diseño y estudiar las condiciones de cada calle."],"key":"D","correct":"Propone trasladar la pregunta de diseño y estudiar las condiciones de cada calle.","explanation":"El último párrafo afirma que se puede repetir la pregunta, conservando libertad para adaptar distancias y orientaciones.","pilot":false},{"n":36,"reading":4,"skill":"E","stem":"¿Cuál de estas decisiones sería más coherente con el modo de argumentar de la autora?","options":["Usar un solo horario de observación para garantizar que las calles se comparen de igual manera.","Revisar con caminantes de distintos ritmos los tramos que quedaron sin puntos de descanso.","Mantener todas las bancas si el proyecto cumple el promedio comunal de asientos por cuadra.","Retirar los asientos cuyo uso sea distinto del previsto al dibujar el plano."],"key":"B","correct":"Revisar con caminantes de distintos ritmos los tramos que quedaron sin puntos de descanso.","explanation":"La columna prioriza recorridos concretos y perspectivas diversas, con observaciones sensibles al contexto.","pilot":false},{"n":37,"reading":4,"skill":"I","stem":"¿Qué tesis resume mejor la columna?","options":["El diseño del descanso en la calle debe evaluarse por los usos y los recorridos que permite.","El informe técnico pierde valor cuando incorpora datos procedentes del trabajo de los comerciantes.","El principal criterio para orientar todas las bancas es que su ubicación permita mirar hacia el tránsito.","Para garantizar la circulación se deben instalar bancas únicamente en los puntos de menor tránsito."],"key":"A","correct":"El diseño del descanso en la calle debe evaluarse por los usos y los recorridos que permite.","explanation":"La tesis integra ubicación, horario, recorridos y convivencia de usos. Las demás opciones reducen la cuestión a una sola variable.","pilot":false},{"n":38,"reading":4,"skill":"E","stem":"¿Por qué la pregunta del título resulta adecuada para la columna?","options":["Sugiere que las bancas deberían colocarse solo si se conoce de antemano quién las ocupará.","Anticipa que la autora ofrecerá instrucciones para instalar un asiento de medidas estándar.","Resume el interés del texto por decidir quién tiene autorización para detenerse en la calle.","Centra la evaluación del objeto en las posibilidades de uso que abre en situaciones concretas."],"key":"D","correct":"Centra la evaluación del objeto en las posibilidades de uso que abre en situaciones concretas.","explanation":"«Permite» apunta a las actividades, relaciones y desplazamientos que el diseño hace posibles en cada contexto.","pilot":false},{"n":39,"reading":5,"skill":"L","stem":"¿Qué tarea pedía Inés a los vecinos en el primer ejercicio?","options":["Indicar qué nombres podían utilizar los servicios de emergencia.","Escribir una dirección y ubicarla con un punto en el plano.","Comparar dos versiones de un plano de pavimentación.","Trazar el camino que recorrían para regresar del trabajo."],"key":"B","correct":"Escribir una dirección y ubicarla con un punto en el plano.","explanation":"El segundo párrafo describe el primer método: una dirección escrita y un punto en el plano.","pilot":false},{"n":40,"reading":5,"skill":"I","stem":"¿Qué pone en evidencia la discusión de los hermanos sobre La Vuelta?","options":["Los recuerdos familiares forman una fuente más exacta que los documentos escritos.","Un mismo lugar recibe nombres distintos cuando deja de ser un centro de trabajo.","Un mismo nombre puede abarcar extensiones diferentes según la experiencia de quien lo usa.","Los dos hermanos recuerdan un trazado distinto porque vivieron allí en épocas diferentes."],"key":"C","correct":"Un mismo nombre puede abarcar extensiones diferentes según la experiencia de quien lo usa.","explanation":"Para uno es un punto, para la otra un tramo y para su padre un camino de regreso. Discrepan en el alcance del mismo nombre.","pilot":false},{"n":41,"reading":5,"skill":"L","stem":"¿Para qué servían algunos nombres provisorios según la nota del plano de pavimentación?","options":["Para registrar las direcciones de las viviendas.","Para indicar qué vías cerrarían de forma permanente.","Para distinguir sectores de la obra.","Para reconocer calles omitidas del reparto postal."],"key":"C","correct":"Para distinguir sectores de la obra.","explanation":"La archivera muestra que el plano usa ciertos nombres para diferenciar tramos del proyecto.","pilot":false},{"n":42,"reading":5,"skill":"I","stem":"¿Qué explica la comparación con «un pedazo faltante a una fotografía»?","options":["El equipo deja de usar los papeles porque es incapaz de reunirlos en una sola fecha.","Inés abandona la idea de que todas las fuentes describen de igual modo una misma realidad.","Inés descubre que las imágenes eran más incompletas que los documentos escritos.","El equipo concluye que cada documento ocupaba un lugar único en un mapa definitivo."],"key":"B","correct":"Inés abandona la idea de que todas las fuentes describen de igual modo una misma realidad.","explanation":"El dibujo escolar y el plano administrativo seleccionan cosas distintas aun cuando cubren la misma manzana.","pilot":false},{"n":43,"reading":5,"skill":"E","stem":"¿Qué decisión expositiva permite comparar versiones sin confundir sus procedencias?","options":["Mostrar un único nombre en cada tramo según la fecha del documento.","Poner el nombre oficial en gris y retirar las señales anteriores de la calle.","Ubicar todas las versiones mediante puntos de un mismo tamaño en el plano.","Mostrar debajo de cada hoja otros nombres acompañados por la fuente que los documenta."],"key":"D","correct":"Mostrar debajo de cada hoja otros nombres acompañados por la fuente que los documenta.","explanation":"La mención de las fuentes permite distinguir quién usó cada nombre y rastrear la versión presentada.","pilot":false},{"n":44,"reading":5,"skill":"I","stem":"¿Qué comunica el sector del plano que quedó sin lámina?","options":["Que el equipo prefirió dejar visible una incertidumbre sobre la ubicación.","Que allí la señalización oficial era suficiente para interpretar los testimonios.","Que el equipo reservó un lugar para las calles construidas más recientemente.","Que los vecinos acordaron retirar el nombre que conocían para ese sector."],"key":"A","correct":"Que el equipo prefirió dejar visible una incertidumbre sobre la ubicación.","explanation":"El equipo tenía un nombre sin ubicación comprobable. El vacío evita afirmar una precisión que no tiene.","pilot":false},{"n":45,"reading":5,"skill":"I","stem":"¿Qué papel cumple la anotación «donde arreglan bicicletas» en el desarrollo de la crónica?","options":["Introduce una prueba de que el galpón había funcionado antes como taller mecánico.","Confirma que las direcciones informales desaparecieron al abrir el nuevo centro.","Demuestra que los visitantes identificaban el centro si conocían su dirección postal.","Muestra que siguen surgiendo nombres ligados a lo que las personas hacen en el lugar."],"key":"D","correct":"Muestra que siguen surgiendo nombres ligados a lo que las personas hacen en el lugar.","explanation":"La trabajadora aporta una denominación derivada de un uso presente, lo que extiende el proceso de nombrar al presente.","pilot":false},{"n":46,"reading":5,"skill":"E","stem":"¿Qué hallazgo justificaría mejor incorporar una línea para el tramo que quedó sin lámina?","options":["Una fotografía de la curtiembre que no permita reconocer sus alrededores.","Un testimonio que describa su inicio y su fin mediante puntos reconocibles en el plano.","Una lista con más direcciones recientes para el mismo centro cultural.","Un segundo documento que repita el nombre escrito sin indicar dónde se usaba."],"key":"B","correct":"Un testimonio que describa su inicio y su fin mediante puntos reconocibles en el plano.","explanation":"La carencia es de ubicación. Un inicio y término reconocibles aportarían la evidencia que falta.","pilot":false},{"n":47,"reading":5,"skill":"I","stem":"¿Qué sentido adquiere el comentario final del cartero?","options":["Acepta que los carteles de la exposición deberían reemplazar la señalización oficial.","Concluye que las personas del barrio se equivocaban al usar nombres informales.","Declara que su conocimiento de las direcciones anteriores ya perdió toda utilidad.","Reconoce que la memoria del barrio y el reparto de cartas requieren acuerdos distintos."],"key":"D","correct":"Reconoce que la memoria del barrio y el reparto de cartas requieren acuerdos distintos.","explanation":"Distingue hablar del barrio, donde conviven varios nombres, de enviar cartas, donde una dirección acordada cumple una función.","pilot":true},{"n":48,"reading":5,"skill":"E","stem":"¿Por qué la crónica comienza y termina con el cartero?","options":["Su cambio de opinión permite probar que la exposición consiguió renovar la señalización.","Su experiencia permite contrastar dos funciones de los nombres y mostrar que pueden coexistir.","Su presencia convierte la investigación de Inés en una disputa entre vecinos y funcionarios.","Su testimonio confirma cada una de las ubicaciones que el equipo propuso."],"key":"B","correct":"Su experiencia permite contrastar dos funciones de los nombres y mostrar que pueden coexistir.","explanation":"Al inicio resuelve el reparto pese a las variantes. Al final reconoce el acuerdo postal y la utilidad cultural de conservar otras denominaciones.","pilot":false},{"n":49,"reading":6,"skill":"L","stem":"¿Para qué fue enviada Nora a la radio?","options":["Para buscar las tazas que su madre había prestado.","Para retirar la caja con los objetos más frágiles.","Para anunciar la hora en que se cortaría la corriente.","Para llevar a Mateo al colectivo de las ocho."],"key":"A","correct":"Para buscar las tazas que su madre había prestado.","explanation":"Nora dice al entrar que su madre la mandó por las tazas.","pilot":false},{"n":50,"reading":6,"skill":"I","stem":"¿Qué revela sobre Elena la advertencia de que Mateo no tire de una esquina?","options":["Cree que la mesa debe ir en el primer viaje para proteger los cables.","Espera que Nora abandone la sala antes de que comiencen a cargar.","Está atenta al cuidado de un mueble que no se llevará con la mudanza.","Quiere impedir que Mateo descubra dónde dejó la hoja de agradecimientos."],"key":"C","correct":"Está atenta al cuidado de un mueble que no se llevará con la mudanza.","explanation":"La mesa no se muda, según ambas réplicas, y aun así Elena advierte cómo moverla y luego la sostiene.","pilot":false},{"n":51,"reading":6,"skill":"I","stem":"¿Qué semejanza establece Elena al comparar la mesa con la calle de arriba?","options":["El uso cotidiano enseña a anticipar fallas que otros podrían pasar por alto.","Quienes viven cerca de la radio conocen el horario de todos los recorridos.","Los problemas de la calle deben comunicarse por escrito, igual que el guion.","Los objetos dañados pueden seguir usándose solo si se trasladan de lugar."],"key":"A","correct":"El uso cotidiano enseña a anticipar fallas que otros podrían pasar por alto.","explanation":"La pata defectuosa y el hoyo corresponden a desperfectos que se aprenden mediante la familiaridad con el lugar.","pilot":false},{"n":52,"reading":6,"skill":"I","stem":"¿Qué indica la diferencia entre «Es una mudanza» y «Vamos a despedirnos»?","options":["Mateo planea dejar de transmitir y Elena busca hacerlo cambiar de opinión.","Mateo espera que Nora se despida y Elena quiere esperar a su madre.","Mateo subraya la continuidad de la radio y Elena reconoce el cierre de una etapa.","Mateo desconoce el traslado y Elena le confirma dónde funcionará la radio."],"key":"C","correct":"Mateo subraya la continuidad de la radio y Elena reconoce el cierre de una etapa.","explanation":"Ambos aceptan la mudanza. Mateo enfatiza que la radio sigue y Elena sostiene que dejar la sala también merece una despedida.","pilot":false},{"n":53,"reading":6,"skill":"E","stem":"¿Por qué es significativo que Elena deje pasar varios compases antes de hablar?","options":["El silencio evita que Nora descubra que todavía no habían preparado el cierre.","La pausa rompe el ritmo planificado y subraya el momento en que cambia el mensaje.","La espera confirma que Elena necesita disponer de más tiempo para leer los agradecimientos.","La pausa permite que la música cubra las indicaciones sobre el cable."],"key":"B","correct":"La pausa rompe el ritmo planificado y subraya el momento en que cambia el mensaje.","explanation":"La escena confronta el tiempo ensayado con un silencio y un mensaje que termina apartándose de la hoja.","pilot":false},{"n":54,"reading":6,"skill":"I","stem":"¿Qué función cumple al aire el recordatorio sobre el hoyo?","options":["Despedirse con un detalle compartido por quienes conocen el lugar.","Advertir que el colectivo no podrá subir al cerro desde el día siguiente.","Explicar por qué la radio se mudará al otro lado de la plaza.","Probar que el cálculo de los segundos incluía la música en el cierre."],"key":"A","correct":"Despedirse con un detalle compartido por quienes conocen el lugar.","explanation":"El aviso retoma una experiencia común y se convierte en una despedida ligada al barrio, sin ofrecer la causa de la mudanza.","pilot":false},{"n":55,"reading":6,"skill":"L","stem":"¿Qué dato informa Elena sobre el funcionamiento de la radio al día siguiente?","options":["Que atenderá llamadas desde las ocho.","Que transmitirá durante menos tiempo.","Que tendrá un horario distinto en la tarde.","Que conservará el número de contacto."],"key":"D","correct":"Que conservará el número de contacto.","explanation":"La alocución dice que el número es el de siempre y anuncia la nueva ubicación.","pilot":false},{"n":56,"reading":6,"skill":"E","stem":"¿Qué efecto tiene narrar la despedida desde lo que percibe Mateo?","options":["Permite seguir el cambio de su apuro inicial a su decisión de quedarse.","Confirma que para Elena lo más importante era alcanzar el último colectivo.","Permite conocer lo que Nora piensa de la despedida de la radio.","Revela de antemano la frase que Elena pretende decir frente al micrófono."],"key":"A","correct":"Permite seguir el cambio de su apuro inicial a su decisión de quedarse.","explanation":"Al principio Mateo calcula el tiempo para salir. Al final oye partir el colectivo y permanece junto a la mesa. De Elena y Nora se conocen palabras y gestos.","pilot":false},{"n":57,"reading":7,"skill":"L","stem":"¿Qué aspecto de la espera mide la mediana según el informe?","options":["La proporción de observaciones bajo veinte minutos.","La posición central de los tiempos ordenados.","La duración del conjunto de esperas más largas.","La suma de los minutos de espera en un horario."],"key":"B","correct":"La posición central de los tiempos ordenados.","explanation":"El segundo párrafo define la mediana como valor central de las observaciones ordenadas, distinto del valor máximo y de la proporción.","pilot":false},{"n":58,"reading":7,"skill":"L","stem":"¿En qué combinación de recorrido y horario aumentó la proporción de esperas largas?","options":["R2 durante la mañana.","R1 durante la tarde.","R2 durante la tarde.","R1 durante la mañana."],"key":"C","correct":"R2 durante la tarde.","explanation":"La tabla muestra el único aumento en R2 tarde: de 18 % a 25 %.","pilot":false},{"n":59,"reading":7,"skill":"E","stem":"Si se aplican a la tabla los dos criterios exigidos por la comisión, ¿qué juicio corresponde emitir sobre la prueba?","options":["Incumple el criterio de espera típica y cumple el de reducir las demoras largas.","Cumple ambos porque la mediana disminuyó en los dos recorridos estudiados.","Cumple el criterio de espera típica, pero no el de esperas largas en todas las franjas.","Cumple el criterio de esperas largas y el de espera típica solo en el R1."],"key":"C","correct":"Cumple el criterio de espera típica, pero no el de esperas largas en todas las franjas.","explanation":"Las cuatro medianas disminuyen, pero la proporción de esperas largas sube en R2 tarde. Los criterios deben evaluarse por separado.","pilot":true},{"n":60,"reading":7,"skill":"I","stem":"¿Cómo se explica en el texto que una parte de los usuarios del R2 ahorrara tiempo mientras otra esperaba más?","options":["El operador agregó buses solo para quienes salían antes del consultorio.","Los buses podían pasar agrupados y dejar una separación larga hasta el siguiente.","La medición de la tarde contabilizó las horas que la gente pasó esperando atención.","El estudio cambió el paradero durante los días de mayor demanda."],"key":"B","correct":"Los buses podían pasar agrupados y dejar una separación larga hasta el siguiente.","explanation":"El tercer párrafo describe llegadas cercanas entre sí seguidas de intervalos largos, y dos resultados según el momento en que se llega.","pilot":false},{"n":61,"reading":7,"skill":"E","stem":"¿Por qué el informe dice que las bitácoras son «compatibles con esa explicación»?","options":["Los registros muestran que el diseño original descarta las explicaciones alternativas.","El agrupamiento coincide con lo observado, pero falta vincularlo a cada demora larga.","Las bitácoras contradicen los datos de espera y sirven para revisar la mediana.","El registro del despacho permite calcular cuántas consultas terminaron con atraso."],"key":"B","correct":"El agrupamiento coincide con lo observado, pero falta vincularlo a cada demora larga.","explanation":"Hay un patrón operativo que podría explicar el resultado, pero no se relacionó cada espera con un episodio concreto de agrupamiento.","pilot":false},{"n":62,"reading":7,"skill":"L","stem":"¿En qué coinciden el operador y la representante del consultorio?","options":["En que las salidas más frecuentes deben concentrarse al terminar las consultas.","En que conocer la hora de término de una consulta garantiza encontrar un bus.","En que los intervalos largos se originan siempre antes de partir el bus.","En que la posibilidad de anticipar una espera influye en cómo se vive."],"key":"D","correct":"En que la posibilidad de anticipar una espera influye en cómo se vive.","explanation":"El cuarto párrafo dice expresamente que una espera previsible se vive de manera distinta de otra que puede alargarse.","pilot":false},{"n":63,"reading":7,"skill":"L","stem":"¿Qué contraste pidió registrar la comisión en el próximo informe?","options":["Horarios de las primeras salidas y cantidad de asientos libres en cada bus.","Días de semana en el consultorio y fines de semana en otros sectores.","Demoras generadas antes del despacho y demoras acumuladas durante el recorrido.","Esperas de usuarios atendidos en la mañana y de quienes esperan una consulta por la tarde."],"key":"C","correct":"Demoras generadas antes del despacho y demoras acumuladas durante el recorrido.","explanation":"En el penúltimo párrafo se indican los dos puntos posibles en que surge o se acumula una demora.","pilot":false},{"n":64,"reading":7,"skill":"E","stem":"¿Cuál de estos subtítulos sería más fiel a lo que el informe corrigió?","options":["La baja en las esperas típicas demuestra que la agrupación de buses quedó resuelta.","La reorganización redujo el tiempo de cada pasajero, salvo en el R2 por la tarde.","Bajó el porcentaje de esperas largas en ambos recorridos durante todos los horarios.","Bajó la mediana en todas las franjas y aumentaron las esperas largas en R2 por la tarde."],"key":"D","correct":"Bajó la mediana en todas las franjas y aumentaron las esperas largas en R2 por la tarde.","explanation":"La opción correcta especifica el indicador que bajó y nombra la excepción del otro indicador, sin afirmar que cambió la espera de cada persona.","pilot":false},{"n":65,"reading":7,"skill":"I","stem":"¿Qué idea articula el título con la conclusión?","options":["Las demoras largas pueden ser decisivas aunque la espera típica mejore.","El relato del consultorio hace innecesario calcular dos indicadores diferentes.","Una demora solo puede evaluarse cuando se conoce el costo monetario de viajar.","El peso de las demoras depende principalmente de la cantidad de buses que salen."],"key":"A","correct":"Las demoras largas pueden ser decisivas aunque la espera típica mejore.","explanation":"Evaluar la programación requiere ver cuánto pesa la experiencia de quienes esperan mucho, además del centro de los datos.","pilot":false}]}</script>
+<script>
+'use strict';
+const limit = 150 * 60 * 1000;
+const storageKey = 'paes-lectora-admision2027-ensayo1';
+const {readings, questions} = JSON.parse(document.getElementById('content').textContent);
+const names = {L: 'Localizar', I: 'Interpretar', E: 'Evaluar'};
+const byId = id => document.getElementById(id);
+const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+}[c]));
+let state = null;
+let saved = true;
+let activeReading = null;
+let filter = 'all';
+let confirmAction = null;
+let lastTimerText = '';
+const index = byId('index');
+const dialog = byId('confirm');
+
+function parseState(raw) {
+  const val = JSON.parse(raw);
+  if (!val || val.version !== 1 || !Array.isArray(val.answers) ||
+      val.answers.length !== questions.length || !val.answers.every(a => a === null || /^[ABCD]$/.test(a)) ||
+      !Array.isArray(val.flags) || val.flags.length !== questions.length ||
+      !val.flags.every(f => typeof f === 'boolean') ||
+      !Number.isInteger(val.current) || val.current < 0 || val.current >= questions.length ||
+      !Number.isFinite(val.deadline) || ![null, 'manual', 'time'].includes(val.finished)) return null;
+  return val;
+}
+try { state = parseState(localStorage.getItem(storageKey)); }
+catch { saved = false; }
+
+function reflectStorage() {
+  byId('save-note').textContent = saved ? 'Guardado en este navegador.' : 'No se pudo guardar. Mantén esta página abierta.';
+  byId('home-note').textContent = saved ? 'Tus respuestas se guardan en este navegador.' : 'El navegador bloqueó el guardado.';
+}
+
+function persist() {
+  try {
+    if (state) localStorage.setItem(storageKey, JSON.stringify(state));
+    else localStorage.removeItem(storageKey);
+    saved = true;
+  } catch { saved = false; }
+  reflectStorage();
+}
+
+function openView(view) {
+  for (const id of ['home', 'exam', 'results']) byId(id).hidden = (view !== id);
+  byId('tools').hidden = view !== 'exam';
+  byId('header-caption').hidden = view !== 'results';
+}
+
+function passage(reading) {
+  return reading.p.map(block => {
+    if (typeof block === 'string') return '<p>' + escapeHtml(block) + '</p>';
+    const cells = (row, tag) => row.map(value =>
+      '<' + tag + (tag === 'th' ? ' scope="col"' : '') + '>' + escapeHtml(value) + '</' + tag + '>'
+    ).join('');
+    return '<div class="table-scroll" tabindex="0"><table><thead><tr>' + cells(block.headers, 'th') +
+      '</tr></thead><tbody>' + block.rows.map(row => '<tr>' + cells(row, 'td') + '</tr>').join('') + '</tbody></table></div>';
+  }).join('');
+}
+
+function showMobile(view) {
+  byId('reader').dataset.mobileView = view;
+  document.querySelectorAll('[data-view]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.view === view)));
+}
+
+function drawIndex() {
+  const count = state.answers.filter(Boolean).length;
+  byId('count').textContent = count + ' de ' + questions.length + ' respondidas';
+  byId('progress').value = count;
+  if (!index.childElementCount) {
+    index.innerHTML = questions.map((q, n) =>
+      '<button type="button" data-jump="' + n + '">' + q.n + '</button>').join('');
+  }
+  for (const [i, btn] of Array.from(index.children).entries()) {
+    btn.classList.toggle('answered', Boolean(state.answers[i]));
+    btn.classList.toggle('flagged', state.flags[i]);
+    btn.setAttribute('aria-current', String(state.current === i));
+    btn.setAttribute('aria-label', 'Pregunta ' + (i + 1) + ', ' +
+      (state.answers[i] ? 'respondida' : 'sin respuesta') + (state.flags[i] ? ', marcada para revisar' : ''));
+  }
+}
+
+function rememberAnswers() {
+  drawIndex();
+  const clear = byId('clear');
+  if (clear) clear.disabled = !state.answers[state.current];
+  const flag = byId('flag');
+  if (flag) {
+    const on = state.flags[state.current];
+    flag.classList.toggle('is-flagged', on);
+    flag.setAttribute('aria-pressed', String(on));
+    flag.textContent = on ? 'Quitar marca' : 'Marcar para revisar';
+  }
+  persist();
+}
+
+function drawQuestion(focus) {
+  const q = questions[state.current];
+  if (activeReading !== q.reading) {
+    const r = readings[q.reading - 1];
+    byId('reading').innerHTML = '<header class="reading-head"><p>Lectura ' + r.n + ' de 7 / ' +
+      escapeHtml(r.genre) + '</p><h2>' + escapeHtml(r.title) +
+      '</h2></header><div class="passage">' + passage(r) + '</div>';
+    byId('reading-pane').scrollTop = 0;
+    activeReading = q.reading;
+  }
+  const letter = state.answers[state.current];
+  const options = q.options.map((opt, i) => {
+    const k = 'ABCD'[i];
+    return '<label class="option"><input type="radio" name="option" value="' + k + '"' +
+      (k === letter ? ' checked' : '') + '><span><strong>' + k + ')</strong> ' + escapeHtml(opt) + '</span></label>';
+  }).join('');
+  byId('item').innerHTML = '<header class="question-head"><p>Pregunta ' + q.n + ' de 65</p></header>' +
+    '<form class="qform"><fieldset><legend id="stem" tabindex="-1">' + escapeHtml(q.stem) +
+    '</legend>' + options + '</fieldset></form>' +
+    '<div class="quick"><button class="flag" id="flag" type="button"></button>' +
+    '<button class="link-button" id="clear" type="button">Quitar respuesta</button></div>' +
+    '<div class="qnav"><button class="plain" id="previous" type="button"' +
+    (state.current === 0 ? ' disabled' : '') + '>Anterior</button><button class="primary" id="next" type="button">' +
+    (state.current === questions.length - 1 ? 'Entregar ensayo' : 'Siguiente') + '</button></div>';
+  byId('questions-pane').scrollTop = 0;
+  rememberAnswers();
+  if (focus) byId('stem').focus({preventScroll: true});
+}
+
+function start() {
+  if (state) return;
+  state = {
+    version: 1, deadline: Date.now() + limit, finished: null, current: 0,
+    answers: Array(questions.length).fill(null), flags: Array(questions.length).fill(false)
+  };
+  openView('exam');
+  showMobile('reading');
+  const mobile = matchMedia('(max-width:700px)').matches;
+  drawQuestion(!mobile);
+  if (mobile) byId('reading-pane').focus({preventScroll:true});
+  updateClock();
+}
+
+function goto(n) {
+  if (!active() || n < 0 || n >= questions.length) return;
+  const moved = questions[state.current].reading !== questions[n].reading;
+  state.current = n;
+  const mobile = matchMedia('(max-width:700px)').matches;
+  showMobile(moved ? 'reading' : 'questions');
+  byId('navigator').classList.remove('is-open');
+  byId('nav-toggle').setAttribute('aria-expanded', 'false');
+  drawQuestion(!mobile || !moved);
+  if (mobile && moved) byId('reading-pane').focus({preventScroll:true});
+  if (mobile) window.scrollTo(0,0);
+}
+
+function timeLabel(ms) {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  const last = String(sec % 60).padStart(2, '0');
+  const min = String(Math.floor(sec / 60) % 60).padStart(2, '0');
+  return Math.floor(sec/3600) + ':' + min + ':' + last;
+}
+
+function updateClock() {
+  if (!state || state.finished) return;
+  const remaining = state.deadline - Date.now();
+  if (remaining <= 0) {
+    finish('time');
+    return;
+  }
+  const str = timeLabel(remaining);
+  if (str !== lastTimerText) {
+    byId('clock').textContent = str;
+    byId('clock').setAttribute('aria-label', 'Tiempo restante: ' + str);
+    byId('clock').classList.toggle('urgent', remaining <= 300000);
+    lastTimerText = str;
+  }
+}
+
+function ask(title, copy, actionName, action) {
+  if (dialog.open) return;
+  confirmAction = action;
+  dialog.returnValue = '';
+  byId('confirm-title').textContent = title;
+  byId('confirm-copy').textContent = copy;
+  byId('confirm-action').textContent = actionName;
+  dialog.showModal();
+}
+
+function active() {
+  updateClock();
+  return state && !state.finished;
+}
+
+function askSubmit() {
+  if (!active()) return;
+  const blank = state.answers.filter(a => !a).length;
+  const status = blank === 1 ? 'Queda una pregunta sin responder. ' : blank > 1 ?
+    'Quedan ' + blank + ' preguntas sin responder. ' : '';
+  const copy = status + 'Al entregar se abrirá la corrección y terminará este intento.';
+  ask('¿Entregar el ensayo?', copy, 'Entregar', () => finish('manual'));
+}
+
+function finish(reason) {
+  if (!state || state.finished) return;
+  state.finished = reason;
+  if (dialog.open) dialog.close('cancel');
+  persist();
+  openView('results');
+  filter = 'all';
+  drawResults();
+  window.scrollTo(0,0);
+  byId('results-title').focus({preventScroll:true});
+}
+
+function resultOf(q) {
+  const response = state.answers[q.n - 1];
+  return {response, correct: response === q.key};
+}
+
+function drawResults() {
+  const scored = questions.filter(q => !q.pilot);
+  const base = scored.filter(q => resultOf(q).correct).length;
+  const all = questions.filter(q => resultOf(q).correct).length;
+  const omitted = state.answers.filter(a => !a).length;
+  const skillRows = Object.entries(names).map(([kind,label]) => {
+    const group = scored.filter(q => q.skill === kind);
+    const marks = group.filter(q => resultOf(q).correct).length;
+    return '<div class="skill-line"><span>' + label + '</span><strong>' + marks + ' / ' + group.length +
+      '</strong><progress aria-label="' + label + '" value="' + marks + '" max="' + group.length + '"></progress></div>';
+  }).join('');
+  byId('results').innerHTML = '<div class="results-summary"><h1 id="results-title" tabindex="-1">Tu resultado</h1>' +
+    '<div class="result-top"><div><strong class="total">' + base + ' <span>/ 60</span></strong>' +
+    '<p>Aciertos de la corrección base' + (state.finished === 'time' ? ' / Tiempo terminado' : '') + '</p><p>Con las 5 piloto: <strong>' +
+    all + '/65</strong>. Sin respuesta: <strong>' + omitted + '</strong>.</p></div><div><h2>Por habilidad</h2>' +
+    skillRows + '</div></div></div><div class="review-tools"><h2>Revisión de respuestas</h2>' +
+    '<label>Mostrar<select id="filter"><option value="all">Todas</option><option value="bad">Incorrectas</option>' +
+    '<option value="blank">Sin responder</option><option value="flag">Marcadas</option></select></label>' +
+    '<button type="button" class="plain" id="restart">Iniciar un nuevo intento</button></div><div id="review"></div>';
+  drawReview();
+}
+
+function drawReview() {
+  const included = questions.filter(q => {
+    const r = resultOf(q);
+    if (filter === 'bad') return r.response && !r.correct;
+    if (filter === 'blank') return !r.response;
+    if (filter === 'flag') return state.flags[q.n - 1];
+    return true;
+  });
+  byId('review').innerHTML = included.length ? readings.map(r => {
+    const rows = included.filter(q => q.reading === r.n);
+    if (!rows.length) return '';
+    const cards = rows.map(q => {
+      const { response, correct } = resultOf(q);
+      const quality = correct ? 'good' : response ? 'bad' : '';
+      return '<article class="review-item ' + quality + '"><h4>' + q.n + '. ' + escapeHtml(q.stem) +
+        '</h4><p class="result-detail">' + names[q.skill] + (q.pilot ? ' / Piloto' : '') +
+        '</p><p>Tu respuesta: <strong>' + (response || 'omitida') + '</strong>. Correcta: <strong>' +
+        q.key + '</strong> ' + escapeHtml(q.correct) + '</p><p>' + escapeHtml(q.explanation) + '</p></article>';
+    }).join('');
+    return '<section class="review-group"><h3>' + escapeHtml(r.title) +
+      '</h3><details><summary>Volver al texto</summary><div class="passage">' + passage(r) +
+      '</div></details>' + cards + '</section>';
+  }).join('') : '<p role="status">No hay preguntas para este filtro.</p>';
+}
+
+function resume() {
+  if (!state) {
+    openView('home');
+    return;
+  }
+  if (state.finished) {
+    openView('results');
+    drawResults();
+    return;
+  }
+  openView('exam');
+  if (state.deadline <= Date.now()) finish('time');
+  else {
+    drawQuestion(false);
+    updateClock();
+  }
+}
+
+byId('start').addEventListener('click', start);
+byId('submit').addEventListener('click', askSubmit);
+byId('item').addEventListener('change', event => {
+  if (event.target.name === 'option' && active()) {
+    state.answers[state.current] = event.target.value;
+    rememberAnswers();
+  }
+});
+byId('item').addEventListener('click', event => {
+  if (!active()) return;
+  const action = event.target.closest('button')?.id;
+  if (action === 'previous') goto(state.current - 1);
+  if (action === 'next') {
+    if (state.current === questions.length - 1) askSubmit();
+    else goto(state.current + 1);
+  }
+  if (action === 'flag') {
+    state.flags[state.current] = !state.flags[state.current];
+    rememberAnswers();
+  }
+  if (action === 'clear') {
+    state.answers[state.current] = null;
+    const input = byId('item').querySelector('input:checked');
+    if (input) input.checked = false;
+    rememberAnswers();
+  }
+});
+index.addEventListener('click', event => {
+  const btn = event.target.closest('[data-jump]');
+  if (btn) goto(Number(btn.dataset.jump));
+});
+document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => showMobile(btn.dataset.view)));
+byId('nav-toggle').addEventListener('click', () => {
+  const open = byId('navigator').classList.toggle('is-open');
+  byId('nav-toggle').setAttribute('aria-expanded', String(open));
+});
+byId('results').addEventListener('change', event => {
+  if (event.target.id === 'filter') {
+    filter = event.target.value;
+    drawReview();
+  }
+});
+byId('results').addEventListener('click', event => {
+  if (event.target.id === 'restart') ask('¿Iniciar un nuevo intento?',
+    'Esto borrará las respuestas y marcas de este intento de tu navegador.',
+    'Borrar y volver al inicio', () => {
+      state = null;
+      activeReading = null;
+      persist();
+      openView('home');
+      window.scrollTo(0,0);
+      byId('start').focus();
+    });
+});
+dialog.addEventListener('close', () => {
+  const action = confirmAction;
+  confirmAction = null;
+  if (dialog.returnValue === 'ok' && action) action();
+});
+document.addEventListener('visibilitychange', updateClock);
+window.addEventListener('pageshow', updateClock);
+setInterval(updateClock, 250);
+reflectStorage();
+resume();
+</script>
+</body>
+</html>
